@@ -6,7 +6,7 @@ Trakt provides watchlist-based automation:
 - **Add** to Trakt watchlist → Sonarr/Radarr automatically downloads
 - **Remove** from Trakt watchlist → Sonarr/Radarr unmonitors the series/movie
 - **Request via Seerr** → Sonarr/Radarr adds it → reverse-sync pushes it to your Trakt watchlist
-- Syncs every hour via cron + every 6 hours via built-in refresh
+- Syncs every hour via cron (built-in refresh is every 12 hours, too slow on its own)
 
 ## Setup
 

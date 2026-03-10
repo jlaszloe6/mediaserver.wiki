@@ -45,6 +45,7 @@ Delete from Plex    ──► plex-cleanup.sh ─────────► del
 ## Pages
 
 - [[User Guide]] - **Start here** — how to request and watch media
+- [[User Journey]] - What happens behind the scenes for every action
 - [[Requirements]] - Hardware, software, and network requirements
 - [[Setup]] - Initial setup guide
 - [[Trakt Integration]] - Watchlist automation (admin)

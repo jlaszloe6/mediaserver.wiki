@@ -64,12 +64,12 @@ With 4 GB RAM, the OS and services will fit but leave little headroom for Plex t
 | 80 | TCP | Caddy HTTP→HTTPS redirect | WAN (remote access only) |
 | 443 | TCP | Caddy HTTPS | WAN (remote access only) |
 | 51413 | TCP/UDP | Transmission peer port | WAN (improves torrent speeds) |
-| 8989 | TCP | Sonarr | LAN only |
-| 7878 | TCP | Radarr | LAN only |
-| 9696 | TCP | Prowlarr | LAN only |
-| 9091 | TCP | Transmission | LAN only |
-| 8191 | TCP | FlareSolverr | LAN only |
-| 8181 | TCP | Tautulli | LAN only |
+| 8989 | TCP | Sonarr | Localhost only (`127.0.0.1`) |
+| 7878 | TCP | Radarr | Localhost only (`127.0.0.1`) |
+| 9696 | TCP | Prowlarr | Localhost only (`127.0.0.1`) |
+| 9091 | TCP | Transmission | Localhost only (`127.0.0.1`) |
+| 8191 | TCP | FlareSolverr | Localhost only (`127.0.0.1`) |
+| 8181 | TCP | Tautulli | LAN (host network) |
 | 5055 | TCP | Seerr | LAN (or via Caddy for remote) |
 
 ### Router
