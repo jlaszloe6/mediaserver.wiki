@@ -8,7 +8,7 @@ Four cron jobs run on the host:
 |----------|---------|-------------|
 | `0 3 * * *` | `docker exec prunarr prunarr movies remove --watched --days-watched 30 --force` | Delete movies watched 30+ days ago |
 | `15 3 * * *` | `docker exec prunarr prunarr series remove --watched --days-watched 30 --force` | Delete TV series watched 30+ days ago |
-| `0 * * * *` | `scripts/trakt-sync.sh` | Hourly Trakt force-refresh + cleanup unmonitored items |
+| `0 * * * *` | `scripts/trakt-sync.sh` | Hourly Trakt force-refresh + cleanup + reverse-sync to Trakt |
 | `*/30 * * * *` | `scripts/plex-cleanup.sh` | Detect items deleted from Plex and remove from Sonarr/Radarr |
 
 ### Install Cron Jobs
@@ -23,7 +23,7 @@ Add:
 0 3 * * * docker exec prunarr prunarr movies remove --watched --days-watched 30 --force >> /tmp/prunarr-movies.log 2>&1
 15 3 * * * docker exec prunarr prunarr series remove --watched --days-watched 30 --force >> /tmp/prunarr-series.log 2>&1
 
-# Trakt watchlist sync - force-refresh import lists hourly + delete unmonitored items
+# Trakt watchlist sync - force-refresh + cleanup + reverse-sync to Trakt
 0 * * * * $HOME/mediaserver/scripts/trakt-sync.sh >> /tmp/trakt-sync.log 2>&1
 
 # Plex deletion cleanup - detect items deleted from Plex and remove from Sonarr/Radarr

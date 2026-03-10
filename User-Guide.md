@@ -66,6 +66,7 @@ Seerr is a visual interface for browsing, discovering, and requesting media. Gre
 3. Search for something specific
 4. Click **Request** on anything you want
 5. The server downloads it and it appears in Plex
+6. It also gets added to your Trakt watchlist automatically (within an hour)
 
 Seerr shows you the status of every title — whether it's already available, downloading, or pending.
 
