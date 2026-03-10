@@ -5,6 +5,7 @@
 Trakt provides watchlist-based automation:
 - **Add** to Trakt watchlist → Sonarr/Radarr automatically downloads
 - **Remove** from Trakt watchlist → Sonarr/Radarr unmonitors the series/movie
+- **Request via Seerr** → Sonarr/Radarr adds it → reverse-sync pushes it to your Trakt watchlist
 - Syncs every hour via cron + every 6 hours via built-in refresh
 
 ## Setup
@@ -120,3 +121,15 @@ Key details:
 
 > [!NOTE]
 > **Import exclusion:** When you delete from Plex, the item stays on your Trakt watchlist but is excluded from re-import. If you want to re-download it later, you'll need to remove the exclusion in Sonarr/Radarr (Settings → Import Lists → Exclusions) and re-add it to your watchlist.
+
+## Reverse-Sync: Seerr → Trakt
+
+When someone requests media through Seerr, it goes to Sonarr/Radarr but not to Trakt. The `trakt-sync.sh` script (Phase 3) handles this automatically:
+
+1. Extracts OAuth tokens from Sonarr's Trakt import lists (no extra credentials needed)
+2. Fetches all monitored movies and series from Sonarr/Radarr
+3. Pushes them to each user's Trakt watchlist via `POST /sync/watchlist`
+
+This runs every hour as part of the existing cron job. Items already on the watchlist are silently skipped by Trakt (idempotent).
+
+**Result:** Anything in Sonarr/Radarr — whether added via Trakt, Seerr, or manually — appears on every user's Trakt watchlist within an hour.
