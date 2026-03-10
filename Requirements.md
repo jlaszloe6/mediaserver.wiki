@@ -1,0 +1,83 @@
+# Requirements
+
+## Hardware
+
+|  | Minimum | Recommended |
+|--|---------|-------------|
+| **CPU** | 2 cores | 4+ cores |
+| **RAM** | 4 GB | 8 GB |
+| **OS Disk** | 20 GB free | 40 GB free |
+| **Media Storage** | Separate drive or NAS | NAS with redundancy |
+
+### CPU Notes
+- The stack idles at ~3% CPU usage across all services
+- Plex **direct play** (no transcoding) needs very little CPU
+- Plex **transcoding** is CPU-intensive — each 1080p transcode uses roughly one full core
+- With 2 cores, expect only one transcode stream at a time
+- 4+ cores allows multiple simultaneous transcodes or a single 4K transcode
+
+### RAM Breakdown
+
+Typical idle memory usage by service:
+
+| Service | RAM |
+|---------|-----|
+| Seerr | ~220 MB |
+| Prowlarr | ~180 MB |
+| Sonarr | ~170 MB |
+| Radarr | ~170 MB |
+| FlareSolverr | ~110 MB |
+| Plex | ~100 MB (idle, grows with library size) |
+| Tautulli | ~75 MB |
+| Caddy | ~15 MB |
+| Transmission | ~25 MB |
+| DuckDNS | ~13 MB |
+| Prunarr | ~5 MB |
+| **Total** | **~1.1 GB** |
+
+With 4 GB RAM, the OS and services will fit but leave little headroom for Plex transcoding or large libraries. 8 GB gives comfortable margin.
+
+### Disk
+
+- **Docker images**: ~4 GB
+- **Service configs/databases**: ~1-2 GB (grows over time)
+- **Media storage**: depends entirely on library size — a separate drive or NAS mount is strongly recommended to keep the OS disk free
+
+## Software
+
+- Linux (tested on Ubuntu/Debian)
+- Docker Engine 24+ and Docker Compose v2
+- A mount point for media storage (local drive, NAS, etc.)
+
+## Network
+
+### Bandwidth
+- **LAN streaming**: 20+ Mbps for 1080p direct play, 40+ Mbps for 4K
+- **Remote streaming**: 5 Mbps upload per 1080p stream, 20 Mbps for 4K
+- Downloading speed depends on your ISP and torrent availability
+
+### Ports
+
+| Port | Protocol | Purpose | Exposure |
+|------|----------|---------|----------|
+| 32400 | TCP | Plex | WAN (required for Plex apps) |
+| 80 | TCP | Caddy HTTP→HTTPS redirect | WAN (remote access only) |
+| 443 | TCP | Caddy HTTPS | WAN (remote access only) |
+| 51413 | TCP/UDP | Transmission peer port | WAN (improves torrent speeds) |
+| 8989 | TCP | Sonarr | LAN only |
+| 7878 | TCP | Radarr | LAN only |
+| 9696 | TCP | Prowlarr | LAN only |
+| 9091 | TCP | Transmission | LAN only |
+| 8191 | TCP | FlareSolverr | LAN only |
+| 8181 | TCP | Tautulli | LAN only |
+| 5055 | TCP | Seerr | LAN (or via Caddy for remote) |
+
+### Router
+- Port forwarding for WAN-exposed ports to the server's LAN IP
+- Static IP or DHCP reservation recommended for the server
+
+## Accounts (Free)
+
+- [Plex](https://plex.tv) — media server account
+- [Trakt.tv](https://trakt.tv) — watchlist sync (optional)
+- [DuckDNS](https://www.duckdns.org) — dynamic DNS for remote access (optional)

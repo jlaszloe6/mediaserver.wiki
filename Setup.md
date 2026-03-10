@@ -1,0 +1,104 @@
+# Setup
+
+## Before You Start
+
+You'll need to create a few free accounts and gather some credentials before setup.
+
+### Accounts
+
+| Service | Sign up | What you need |
+|---------|---------|---------------|
+| [Plex](https://plex.tv) | Required | Account + [Plex token](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/) |
+| [Trakt.tv](https://trakt.tv) | Required | Account (one per user) |
+| [DuckDNS](https://www.duckdns.org) | Optional | Token + subdomains (only needed for remote access) |
+| [Brevo](https://www.brevo.com) | Optional | SMTP credentials (only needed for email notifications) |
+
+### Brevo SMTP (for email notifications)
+
+1. Create a free account at [brevo.com](https://www.brevo.com)
+2. Go to **Senders, Domains & Dedicated IPs** → add and verify a sender email address
+3. Go to **Settings → SMTP & API → SMTP** → copy your SMTP login and master password
+
+### DuckDNS (for remote access)
+
+1. Sign in at [duckdns.org](https://www.duckdns.org) with Google/GitHub/etc.
+2. Register your subdomains (e.g. `myserver-plex`, `myserver-seerr`)
+3. Copy your token from the top of the page
+
+### Hardware & Software
+
+See [[Requirements]] for detailed specs. Minimum:
+- Docker and Docker Compose installed
+- 4 GB RAM, 2 CPU cores
+- A storage mount for media (local disk or NFS). The path is configured via `MEDIA_ROOT` in `.env` (default: `/mnt/mediaserver`). It must contain this structure:
+  ```
+  $MEDIA_ROOT/
+  ├── media/
+  │   ├── tv/
+  │   └── movies/
+  ├── torrents/
+  │   └── complete/
+  └── watch/
+  ```
+
+## Quick Start
+
+1. Clone the repo:
+   ```bash
+   git clone https://github.com/yourusername/mediaserver.git
+   cd mediaserver
+   ```
+
+2. Create a `.env` file:
+   ```bash
+   cp .env.example .env
+   ```
+   Fill in `PLEX_TOKEN` (see [Finding your Plex token](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/)), DuckDNS credentials, and Trakt client IDs (if using Trakt — see [[Trakt Integration]]). The remaining API keys are auto-populated by the init script.
+
+3. Start the stack:
+   ```bash
+   docker compose up -d
+   ```
+
+4. **Plex** (http://localhost:32400/web) — Sign in and add libraries (`/tv` and `/movies`). This must be done manually via the browser.
+
+5. Run the automated setup script:
+   ```bash
+   ./scripts/init-setup.sh
+   ```
+   This configures:
+   - **Prowlarr** — Indexers (1337x, EZTV, YTS, TPB, LimeTorrents, Knaben), FlareSolverr proxy, Sonarr/Radarr application sync
+   - **Sonarr** — Root folder `/data/media/tv`, Transmission download client
+   - **Radarr** — Root folder `/data/media/movies`, Transmission download client
+   - **Transmission** — Seed ratio limit (2.0) and idle limit (30 min)
+   - **Tautulli** — Plex server connection
+
+6. Set up Trakt watchlist integration (interactive):
+   ```bash
+   ./scripts/init-setup.sh --trakt
+   ```
+   This walks you through the Trakt device code authorization flow for each user and creates import lists in Sonarr and Radarr.
+
+7. **Seerr** (http://localhost:5055) — Complete the first-run setup wizard (sign in with Plex, connect Sonarr/Radarr). This must be done manually.
+
+8. Install cron jobs — see [[Maintenance]].
+
+The init script is idempotent — you can re-run it safely. Use `--dry-run` to preview changes without applying them.
+
+## Networking
+
+Services that need direct access to Plex use **host networking**:
+- Plex, Tautulli, Seerr, Prunarr, Caddy
+
+All other services use Docker's default bridge network and communicate via container names (e.g., `transmission:9091`, `prowlarr:9696`).
+
+Admin ports (Sonarr, Radarr, Prowlarr, Transmission, FlareSolverr) are bound to `127.0.0.1` and not accessible from the LAN. Use SSH tunneling to access them remotely.
+
+## Volume Mappings
+
+| Service | Host Path | Container Path |
+|---------|-----------|----------------|
+| Sonarr/Radarr | `$MEDIA_ROOT` | `/data` |
+| Transmission | `$MEDIA_ROOT/torrents` | `/downloads` |
+| Plex | `$MEDIA_ROOT/media/tv` | `/tv` |
+| Plex | `$MEDIA_ROOT/media/movies` | `/movies` |
