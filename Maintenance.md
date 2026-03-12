@@ -2,7 +2,7 @@
 
 ## Cron Jobs
 
-Four cron jobs run on the host:
+Five cron jobs run on the host:
 
 | Schedule | Command | Description |
 |----------|---------|-------------|
@@ -10,6 +10,7 @@ Four cron jobs run on the host:
 | `15 3 * * *` | `docker exec prunarr prunarr series remove --watched --days-watched 30 --force` | Delete TV series watched 30+ days ago |
 | `0 * * * *` | `scripts/trakt-sync.sh` | Hourly Trakt force-refresh + cleanup + reverse-sync to Trakt |
 | `*/30 * * * *` | `scripts/plex-cleanup.sh` | Detect items deleted from Plex and remove from Sonarr/Radarr |
+| `*/30 * * * *` | `scripts/queue-cleanup.sh` | Auto-fix stuck imports, reject suspicious files, email alerts |
 
 ### Install Cron Jobs
 
@@ -28,6 +29,9 @@ Add:
 
 # Plex deletion cleanup - detect items deleted from Plex and remove from Sonarr/Radarr
 */30 * * * * $HOME/mediaserver/scripts/plex-cleanup.sh >> /tmp/plex-cleanup.log 2>&1
+
+# Queue cleanup - auto-fix stuck imports, reject suspicious files, email alerts
+*/30 * * * * $HOME/mediaserver/scripts/queue-cleanup.sh >> /tmp/queue-cleanup.log 2>&1
 ```
 
 ## Prunarr
@@ -76,11 +80,12 @@ If using network storage, a systemd drop-in ensures Docker waits for the mount b
 
 ## Dry-Run Mode
 
-Both `trakt-sync.sh` and `plex-cleanup.sh` support `--dry-run` to preview what would happen without making changes:
+All three scripts support `--dry-run` to preview what would happen without making changes:
 
 ```bash
 ./scripts/trakt-sync.sh --dry-run
 ./scripts/plex-cleanup.sh --dry-run
+./scripts/queue-cleanup.sh --dry-run
 ```
 
 ## Healthchecks

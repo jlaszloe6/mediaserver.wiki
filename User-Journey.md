@@ -99,6 +99,42 @@ Step-by-step walkthrough of what happens behind the scenes for every user action
 | 6 | Plex scans and picks up the new file | Up to 15 min | Plex |
 | 7 | New episode ready to watch | **Total: hours after airing** | Plex |
 
+## Journey 7: Automated Error Handling
+
+**Nobody does anything** — `queue-cleanup.sh` runs every 30 minutes and handles problems automatically.
+
+### Suspicious file detected (.exe, .msi, etc.)
+
+| Step | What happens | Component |
+|------|-------------|-----------|
+| 1 | A torrent with a suspicious extension (e.g. `.exe`) finishes downloading | Transmission |
+| 2 | Sonarr/Radarr blocks the import with a warning | Sonarr/Radarr |
+| 3 | `queue-cleanup.sh` detects the suspicious file | queue-cleanup.sh |
+| 4 | Removes from queue, deletes files, and **blocklists** the release | queue-cleanup.sh |
+| 5 | Sonarr/Radarr automatically searches for a clean release | Sonarr/Radarr |
+| 6 | Email alert sent with details | queue-cleanup.sh |
+
+### Import blocked (name mismatch)
+
+| Step | What happens | Component |
+|------|-------------|-----------|
+| 1 | A torrent has a misspelled name (e.g. "Yamen" instead of "Yemen") | Indexer |
+| 2 | Sonarr/Radarr blocks auto-import, wants manual confirmation | Sonarr/Radarr |
+| 3 | `queue-cleanup.sh` finds the blocked item and checks for matching files | queue-cleanup.sh |
+| 4 | If exactly one valid file candidate exists → **auto-imports** it | queue-cleanup.sh |
+| 5 | If no valid candidates → sends email alert for manual intervention | queue-cleanup.sh |
+
+### Unparseable release (BR-DISK)
+
+| Step | What happens | Component |
+|------|-------------|-----------|
+| 1 | A Blu-ray disc rip downloads (raw `.m2ts` files, no single video file) | Transmission |
+| 2 | Sonarr/Radarr can't parse any file in the release | Sonarr/Radarr |
+| 3 | `queue-cleanup.sh` detects all files are unparseable | queue-cleanup.sh |
+| 4 | Removes from queue, **blocklists** the release, triggers a new search | queue-cleanup.sh |
+| 5 | Sonarr/Radarr grabs a proper encode (MKV/MP4) instead | Sonarr/Radarr |
+| 6 | Email alert sent with details | queue-cleanup.sh |
+
 ## Summary of Timelines
 
 | Action | Time to complete | Automated by |
@@ -110,3 +146,4 @@ Step-by-step walkthrough of what happens behind the scenes for every user action
 | Watched 30 days ago → auto-removed | 30 days | Prunarr |
 | New episode airs → ready in Plex | Hours after airing | Sonarr RSS sync |
 | Seerr request → appears in Trakt | ~1 hour | trakt-sync.sh Phase 3 |
+| Suspicious/broken download → fixed | ~30 minutes | queue-cleanup.sh |
