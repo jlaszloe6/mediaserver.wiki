@@ -17,6 +17,7 @@ A self-hosted media server stack using Docker Compose. Add movies and TV shows t
 | [Prunarr](https://github.com/haijeploeg/Prunarr) | - | Automated cleanup of watched media |
 | [Caddy](https://caddyserver.com) | 80/443 | Reverse proxy with automatic HTTPS |
 | [DuckDNS](https://www.duckdns.org) | - | Dynamic DNS updater |
+| [Uptime Kuma](https://github.com/louislam/uptime-kuma) | 3001 | Service monitoring and email alerts |
 
 ## Architecture
 
@@ -51,4 +52,5 @@ Delete from Plex    ──► plex-cleanup.sh ─────────► del
 - [[Trakt Integration]] - Watchlist automation (admin)
 - [[Notifications]] - Email notification setup
 - [[Remote Access]] - DuckDNS + Caddy HTTPS reverse proxy
+- [[Monitoring]] - Uptime Kuma service monitoring and alerts
 - [[Maintenance]] - Cron jobs and cleanup
