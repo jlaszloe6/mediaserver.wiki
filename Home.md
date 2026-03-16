@@ -51,6 +51,7 @@ Delete from Plex    ──► plex-cleanup.sh ─────────► del
 - [[Setup]] - Initial setup guide
 - [[Trakt Integration]] - Watchlist automation (admin)
 - [[Notifications]] - Email notification setup
+- [[Language Preferences]] - Prioritize dual-audio releases in your preferred language
 - [[Remote Access]] - DuckDNS + Caddy HTTPS reverse proxy
 - [[Monitoring]] - Uptime Kuma service monitoring and alerts
 - [[Maintenance]] - Cron jobs and cleanup
