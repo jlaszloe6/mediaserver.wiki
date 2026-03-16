@@ -18,6 +18,7 @@ A self-hosted media server stack using Docker Compose. Add movies and TV shows t
 | [Caddy](https://caddyserver.com) | 80/443 | Reverse proxy with automatic HTTPS |
 | [DuckDNS](https://www.duckdns.org) | - | Dynamic DNS updater |
 | [Uptime Kuma](https://github.com/louislam/uptime-kuma) | 3001 | Service monitoring and email alerts |
+| Status Page | 8080 | Dashboard with magic link auth (library stats, downloads, activity) |
 
 ## Architecture
 
@@ -54,4 +55,5 @@ Delete from Plex    ──► plex-cleanup.sh ─────────► del
 - [[Language Preferences]] - Prioritize dual-audio releases in your preferred language
 - [[Remote Access]] - DuckDNS + Caddy HTTPS reverse proxy
 - [[Monitoring]] - Uptime Kuma service monitoring and alerts
+- [[Status Page]] - Dashboard with service health, library stats, and activity
 - [[Maintenance]] - Cron jobs and cleanup

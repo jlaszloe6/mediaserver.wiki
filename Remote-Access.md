@@ -6,8 +6,9 @@ HTTPS access to Plex and Seerr from outside your LAN using [DuckDNS](https://www
 
 ```
 Internet ──► Router (ports 80/443) ──► Caddy (HTTPS termination)
-                                            ├──► Plex    (localhost:32400)
-                                            └──► Seerr   (localhost:5055)
+                                            ├──► Plex         (localhost:32400)
+                                            ├──► Seerr        (localhost:5055)
+                                            └──► Status Page  (localhost:8080)
 ```
 
 - **DuckDNS** keeps your domain pointing to your public IP (updated every 5 minutes)
