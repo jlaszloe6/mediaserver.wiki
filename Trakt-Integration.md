@@ -71,9 +71,9 @@ scripts/trakt-sync.sh
 Key details:
 - Reads `SONARR_API_KEY` and `RADARR_API_KEY` from `.env` (no hardcoded keys)
 - Uses `?forceSave=true` to bypass validation errors (e.g. empty watchlists)
-- **Backs up list configs** (including OAuth tokens) to `/var/tmp/mediaserver-trakt-backup/` before every deletion — if recreate fails, the next run auto-restores from backup
+- **Backs up list configs** (including OAuth tokens) before every deletion — if recreate fails, the next run auto-restores from backup
 - Retries recreate up to 3 times before giving up
-- Logs to `/tmp/trakt-sync.log`
+- Logs to a local log file
 - Continues on individual list failures rather than aborting
 
 ### Manual Trigger
@@ -118,7 +118,7 @@ Key details:
 - For movies: tracks `hasFile` (true/false)
 - For series: tracks `sizeOnDisk` (detects when all episode files are removed)
 - Deleted items are added to the import exclusion list, so even if they're still on your Trakt watchlist, they won't be re-imported
-- Logs to `/tmp/plex-cleanup.log`
+- Logs to a local log file
 
 > [!NOTE]
 > **Import exclusion:** When you delete from Plex, the item stays on your Trakt watchlist but is excluded from re-import. If you want to re-download it later, you'll need to remove the exclusion in Sonarr/Radarr (Settings → Import Lists → Exclusions) and re-add it to your watchlist.

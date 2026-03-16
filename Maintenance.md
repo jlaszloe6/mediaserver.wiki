@@ -4,13 +4,13 @@
 
 Five cron jobs run on the host:
 
-| Schedule | Command | Description |
-|----------|---------|-------------|
-| `0 3 * * *` | `docker exec prunarr prunarr movies remove --watched --days-watched 30 --force` | Delete movies watched 30+ days ago |
-| `15 3 * * *` | `docker exec prunarr prunarr series remove --watched --days-watched 30 --force` | Delete TV series watched 30+ days ago |
-| `0 * * * *` | `scripts/trakt-sync.sh` | Hourly Trakt force-refresh + cleanup + reverse-sync to Trakt |
-| `*/30 * * * *` | `scripts/plex-cleanup.sh` | Detect items deleted from Plex and remove from Sonarr/Radarr |
-| `*/30 * * * *` | `scripts/queue-cleanup.sh` | Auto-fix stuck imports, reject suspicious files, email alerts |
+| Command | Description |
+|---------|-------------|
+| `docker exec prunarr prunarr movies remove --watched --days-watched 30 --force` | Delete movies watched 30+ days ago (daily) |
+| `docker exec prunarr prunarr series remove --watched --days-watched 30 --force` | Delete TV series watched 30+ days ago (daily) |
+| `scripts/trakt-sync.sh` | Trakt force-refresh + cleanup + reverse-sync (hourly) |
+| `scripts/plex-cleanup.sh` | Detect items deleted from Plex and remove from Sonarr/Radarr (periodic) |
+| `scripts/queue-cleanup.sh` | Auto-fix stuck imports, reject suspicious files, email alerts (periodic) |
 
 ### Install Cron Jobs
 
@@ -18,20 +18,21 @@ Five cron jobs run on the host:
 crontab -e
 ```
 
-Add:
+Add entries for each script with appropriate schedules (daily for Prunarr, hourly for Trakt sync, periodic for cleanup scripts). Redirect output to log files for debugging. Example format:
+
 ```
 # Prunarr - clean up watched media (30 days after watched)
-0 3 * * * docker exec prunarr prunarr movies remove --watched --days-watched 30 --force >> /tmp/prunarr-movies.log 2>&1
-15 3 * * * docker exec prunarr prunarr series remove --watched --days-watched 30 --force >> /tmp/prunarr-series.log 2>&1
+<schedule> docker exec prunarr prunarr movies remove --watched --days-watched 30 --force >> /path/to/prunarr-movies.log 2>&1
+<schedule> docker exec prunarr prunarr series remove --watched --days-watched 30 --force >> /path/to/prunarr-series.log 2>&1
 
-# Trakt watchlist sync - force-refresh + cleanup + reverse-sync to Trakt
-0 * * * * $HOME/mediaserver/scripts/trakt-sync.sh >> /tmp/trakt-sync.log 2>&1
+# Trakt watchlist sync
+<schedule> /path/to/mediaserver/scripts/trakt-sync.sh >> /path/to/trakt-sync.log 2>&1
 
-# Plex deletion cleanup - detect items deleted from Plex and remove from Sonarr/Radarr
-*/30 * * * * $HOME/mediaserver/scripts/plex-cleanup.sh >> /tmp/plex-cleanup.log 2>&1
+# Plex deletion cleanup
+<schedule> /path/to/mediaserver/scripts/plex-cleanup.sh >> /path/to/plex-cleanup.log 2>&1
 
-# Queue cleanup - auto-fix stuck imports, reject suspicious files, email alerts
-*/30 * * * * $HOME/mediaserver/scripts/queue-cleanup.sh >> /tmp/queue-cleanup.log 2>&1
+# Queue cleanup
+<schedule> /path/to/mediaserver/scripts/queue-cleanup.sh >> /path/to/queue-cleanup.log 2>&1
 ```
 
 ## Prunarr
@@ -76,7 +77,7 @@ Everything starts automatically on reboot:
 | All containers | `restart: unless-stopped` in compose |
 | Cron jobs | `cron` service enabled by default |
 
-If using network storage, a systemd drop-in ensures Docker waits for the mount before starting containers. See the repo for details.
+If using network storage, a systemd drop-in ensures Docker waits for the mount before starting containers.
 
 ## Dry-Run Mode
 

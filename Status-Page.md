@@ -6,7 +6,7 @@ A lightweight dashboard showing the real-time state of all media server services
 
 | URL | Purpose |
 |-----|---------|
-| `https://freya-status.duckdns.org` | Remote access (HTTPS) |
+| `https://mystatus.duckdns.org` | Remote access (HTTPS) |
 | `http://localhost:8080` | Local access |
 
 ## Authentication
@@ -17,7 +17,7 @@ The status page uses **magic link** authentication:
 2. Check your inbox for a login link (valid for 15 minutes, single-use)
 3. Click the link — you're logged in for 30 days
 
-Only emails in the `STATUSPAGE_ALLOWED_EMAILS` allowlist can log in. Login attempts are rate-limited (3 per 10 minutes per email).
+Only emails in the `STATUSPAGE_ALLOWED_EMAILS` allowlist can log in. Login attempts are rate-limited.
 
 ## Dashboard Sections
 
@@ -42,11 +42,11 @@ Last 30 lines from the hourly `trakt-sync.sh` log file.
 ## How It Works
 
 - **Flask + SQLite** single-container app running on the host network
-- All API calls happen in parallel (ThreadPoolExecutor, 3s timeout each)
-- Library snapshots are saved per user on each login (last 10 kept)
+- All API calls happen in parallel with timeouts
+- Library snapshots are saved per user on each login
 - Session cookies: httponly, secure, samesite
 - CSRF protection on all forms
-- Login tokens are SHA-256 hashed in the database
+- Login tokens are hashed before storage
 
 ## Environment Variables
 
@@ -76,7 +76,7 @@ statuspage:
   environment:
     - SECRET_KEY=${STATUSPAGE_SECRET_KEY}
     - ALLOWED_EMAILS=${STATUSPAGE_ALLOWED_EMAILS}
-    - BASE_URL=https://freya-status.duckdns.org
+    - BASE_URL=https://mystatus.duckdns.org
     - SONARR_API_KEY=${SONARR_API_KEY}
     - RADARR_API_KEY=${RADARR_API_KEY}
     - PLEX_TOKEN=${PLEX_TOKEN}
@@ -90,7 +90,7 @@ statuspage:
     - TRAKT_LOG=/logs/trakt-sync.log
   volumes:
     - ./config/statuspage:/app/data
-    - /tmp/trakt-sync.log:/logs/trakt-sync.log:ro
+    - /path/to/trakt-sync.log:/logs/trakt-sync.log:ro
   restart: unless-stopped
 ```
 
@@ -101,7 +101,7 @@ Host network is required to reach all services on localhost (Plex, Sonarr, Radar
 The status page is added to the Caddyfile alongside the existing Plex and Seerr entries:
 
 ```caddyfile
-freya-status.duckdns.org {
+mystatus.duckdns.org {
     tls {
         dns duckdns {env.DUCKDNS_TOKEN}
     }
@@ -109,11 +109,8 @@ freya-status.duckdns.org {
 }
 ```
 
-Add `freya-status` to `DUCKDNS_SUBDOMAINS` in `.env` and restart DuckDNS.
+Add your status page subdomain to `DUCKDNS_SUBDOMAINS` in `.env` and restart DuckDNS.
 
 ## Data Storage
 
-SQLite database at `./config/statuspage/statuspage.db` with three tables:
-- **users** — email, last login timestamp
-- **login_tokens** — hashed tokens with expiry and used flag
-- **snapshots** — per-user library state (last 10 per user)
+SQLite database persisted at `./config/statuspage/`. Stores user sessions, single-use login tokens, and per-user library snapshots.

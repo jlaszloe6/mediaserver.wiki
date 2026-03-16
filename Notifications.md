@@ -15,10 +15,10 @@ Email notifications are sent via [Brevo](https://www.brevo.com) (formerly Sendin
 Add your SMTP credentials to `.env`:
 
 ```bash
-SMTP_SERVER=your-smtp-server.example.com
+SMTP_SERVER=your-smtp-server
 SMTP_PORT=587
-SMTP_USER=your-brevo-smtp-user
-SMTP_PASSWORD=your-brevo-smtp-key
+SMTP_USER=your-smtp-user
+SMTP_PASSWORD=your-smtp-key
 SMTP_FROM=your-verified-sender@example.com
 SMTP_TO=recipient@example.com
 SEERR_SENDER_NAME=Media Server
@@ -50,11 +50,11 @@ curl -X POST "http://localhost:8989/api/v3/notification" \
     "onUpgrade": true,
     "onHealthIssue": true,
     "fields": [
-      {"name": "server", "value": "your-smtp-server.example.com"},
+      {"name": "server", "value": "your-smtp-server"},
       {"name": "port", "value": 587},
       {"name": "useEncryption", "value": 0},
-      {"name": "username", "value": "your-brevo-smtp-user"},
-      {"name": "password", "value": "your-brevo-smtp-key"},
+      {"name": "username", "value": "your-smtp-user"},
+      {"name": "password", "value": "your-smtp-key"},
       {"name": "from", "value": "your-verified-sender@example.com"},
       {"name": "to", "value": ["recipient@example.com"]}
     ]
@@ -87,15 +87,15 @@ curl -X POST http://localhost:5055/api/v1/settings/notifications/email \
     "options": {
       "userEmailRequired": true,
       "emailFrom": "your-verified-sender@example.com",
-      "smtpHost": "your-smtp-server.example.com",
+      "smtpHost": "your-smtp-server",
       "smtpPort": 587,
       "secure": false,
       "ignoreTls": false,
       "requireTls": false,
       "allowSelfSigned": false,
       "senderName": "Your Server Name",
-      "authUser": "your-brevo-smtp-user",
-      "authPass": "your-brevo-smtp-key"
+      "authUser": "your-smtp-user",
+      "authPass": "your-smtp-key"
     },
     "types": 4062
   }'

@@ -4,25 +4,15 @@
 
 ## Dashboard
 
-Access at `http://localhost:3001` (login: `admin`).
+Access at `http://localhost:3001` (set up your admin credentials on first launch).
 
 The dashboard shows real-time status, response times, and uptime history for every service.
 
 ## Monitored Services
 
-| Monitor | Type | Endpoint | Interval |
-|---------|------|----------|----------|
-| Plex | HTTP | `localhost:32400/identity` | 60s |
-| Sonarr | HTTP | `localhost:8989/ping` | 60s |
-| Radarr | HTTP | `localhost:7878/ping` | 60s |
-| Prowlarr | HTTP | `localhost:9696/ping` | 60s |
-| Transmission | TCP Port | `localhost:9091` | 60s |
-| Tautulli | HTTP | `localhost:8181/status` | 60s |
-| Seerr | HTTP | `localhost:5055` | 60s |
-| FlareSolverr | HTTP | `localhost:8191` | 120s |
-| Caddy | TCP Port | `localhost:443` | 60s |
+All services listed in the [[Home]] page are monitored via HTTP or TCP checks on their respective localhost ports. Each monitor uses its service's built-in health endpoint.
 
-Each monitor retries 3 times (30s apart) before marking a service as **down**.
+Monitors retry multiple times before marking a service as **down**.
 
 ## Email Alerts
 
@@ -48,10 +38,9 @@ uptime-kuma:
 
 ## Binding
 
-Uptime Kuma listens on `0.0.0.0:3001` — it is accessible from the LAN. If you want to restrict access, use a firewall rule:
+By default, Uptime Kuma listens on all interfaces and is accessible from the LAN. To restrict access to the server only, block the port with a firewall rule and use an SSH tunnel instead:
 
 ```bash
 sudo ufw deny 3001
+ssh -L 3001:localhost:3001 user@server
 ```
-
-Then access via SSH tunnel: `ssh -L 3001:localhost:3001 user@server`
