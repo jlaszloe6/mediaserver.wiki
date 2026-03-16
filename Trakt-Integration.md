@@ -71,7 +71,8 @@ scripts/trakt-sync.sh
 Key details:
 - Reads `SONARR_API_KEY` and `RADARR_API_KEY` from `.env` (no hardcoded keys)
 - Uses `?forceSave=true` to bypass validation errors (e.g. empty watchlists)
-- Preserves all settings, OAuth tokens, and enabled/disabled state
+- **Backs up list configs** (including OAuth tokens) to `/var/tmp/mediaserver-trakt-backup/` before every deletion — if recreate fails, the next run auto-restores from backup
+- Retries recreate up to 3 times before giving up
 - Logs to `/tmp/trakt-sync.log`
 - Continues on individual list failures rather than aborting
 
