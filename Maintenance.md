@@ -35,6 +35,35 @@ Add entries for each script with appropriate schedules (daily for Prunarr, hourl
 <schedule> /path/to/mediaserver/scripts/queue-cleanup.sh >> /path/to/queue-cleanup.log 2>&1
 ```
 
+## Transmission Orphan Cleanup
+
+When media is deleted from Sonarr/Radarr (by any cleanup flow), the torrent stays in Transmission because files persist via hardlinks. The `transmission-cleanup.sh` script detects these orphaned torrents and removes them — but **only after the seeding obligation is met**.
+
+It runs automatically at the end of `trakt-sync.sh` and `plex-cleanup.sh`, so no separate cron entry is needed.
+
+### How It Detects Orphans
+
+1. Cross-references torrent hashes against Sonarr/Radarr download history
+2. If the hash maps to a movie/series no longer in the library → orphan
+3. Falls back to filesystem check (hardlink count) for torrents no longer in history
+
+### When Torrents Are Removed
+
+| Condition | Removed? |
+|-----------|----------|
+| `isFinished=true` (Transmission says done) | Yes |
+| Upload ratio >= seed ratio limit | Yes |
+| Stopped but ratio not met | **No** — respects private tracker hit-and-run obligations |
+| Still actively seeding | **No** |
+| Hash not found in any history | **No** — manual torrents are left alone |
+
+### Manual Run
+
+```bash
+./scripts/transmission-cleanup.sh --dry-run   # preview
+./scripts/transmission-cleanup.sh              # execute
+```
+
 ## Prunarr
 
 Prunarr is a CLI tool that runs inside a sleeping Docker container. It connects to Tautulli to check watch history and removes media from Sonarr/Radarr that was watched more than 30 days ago.
@@ -81,12 +110,13 @@ If using network storage, a systemd drop-in ensures Docker waits for the mount b
 
 ## Dry-Run Mode
 
-All three scripts support `--dry-run` to preview what would happen without making changes:
+All four scripts support `--dry-run` to preview what would happen without making changes:
 
 ```bash
 ./scripts/trakt-sync.sh --dry-run
 ./scripts/plex-cleanup.sh --dry-run
 ./scripts/queue-cleanup.sh --dry-run
+./scripts/transmission-cleanup.sh --dry-run
 ```
 
 ## Healthchecks
