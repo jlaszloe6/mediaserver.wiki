@@ -51,7 +51,25 @@ docker run --rm ghcr.io/wg-easy/wg-easy wgpw 'YourPassword'
 ```
 Double all `$` signs in the hash before adding to `.env`.
 
-## Router setup
+## Host prerequisites
+
+### Firewall (UFW)
+
+```bash
+sudo ufw allow 51820/udp comment "WireGuard"
+sudo ufw allow in on wg0 from 10.13.13.0/24 comment "WireGuard VPN"
+```
+
+### Sysctl for DNAT to loopback
+
+The `route_localnet=1` sysctl must be set on the host — it can't be set inside the container (host network mode makes `/proc/sys` read-only).
+
+```bash
+echo 'net.ipv4.conf.all.route_localnet=1' | sudo tee /etc/sysctl.d/99-wireguard.conf
+sudo sysctl -w net.ipv4.conf.all.route_localnet=1
+```
+
+### Router
 
 Forward **UDP 51820** → `192.168.1.14:51820`.
 
