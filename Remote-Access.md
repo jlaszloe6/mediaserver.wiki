@@ -83,11 +83,11 @@ Forward these ports to your server's LAN IP:
 
 | Port | Protocol | Purpose | Required? |
 |------|----------|---------|-----------|
-| 32400 | TCP | Plex direct access (apps, smart TVs) | Yes — Plex apps don't use the reverse proxy |
 | 443 | TCP | Caddy HTTPS (web browser access) | Yes |
 | 80 | TCP | Caddy HTTP → HTTPS redirect | Recommended |
+| 51820 | UDP | WireGuard VPN | Yes — see [[VPN]] |
 
-**Why is port 32400 still needed?** Without Plex Pass, you can't set `customConnections` to point Plex apps at the reverse proxy. Plex apps (Roku, Apple TV, phones, smart TVs) connect directly on port 32400. The Caddy HTTPS URL (`https://myplex.duckdns.org`) only works in **web browsers**.
+**Plex apps** (phones, smart TVs) can't use the Caddy reverse proxy without Plex Pass. Instead, a [[VPN|WireGuard VPN]] tunnel gives devices full LAN access so Plex discovery works natively. Port 32400 no longer needs to be forwarded.
 
 ### 6. Deploy
 
@@ -120,5 +120,5 @@ For the DuckDNS domains to work on your local network, you need one of:
 - The custom Caddy image (`caddy/Dockerfile`) includes the [caddy-dns/duckdns](https://github.com/caddy-dns/duckdns) plugin for DNS-01 challenges
 - Caddy uses `network_mode: host` to reach Plex and Seerr on localhost
 - The build step requires `network: host` in compose due to IPv6 connectivity issues in the default bridge network
-- Without Plex Pass, the reverse proxy is useful for **web browser access**. Plex apps (Roku, Apple TV, etc.) still connect via port 32400 directly
+- Without Plex Pass, the reverse proxy is useful for **web browser access**. Plex apps connect via [[VPN|WireGuard VPN]] instead
 - Certificates auto-renew — no maintenance required
