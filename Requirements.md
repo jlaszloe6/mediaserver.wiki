@@ -28,7 +28,9 @@ Typical idle memory usage by service:
 | Seerr | ~220 MB |
 | Prowlarr | ~180 MB |
 | Sonarr | ~170 MB |
+| Sonarr-Guest | ~170 MB |
 | Radarr | ~170 MB |
+| Radarr-Guest | ~170 MB |
 | FlareSolverr | ~110 MB |
 | Plex | ~100 MB (idle, grows with library size) |
 | Tautulli | ~75 MB |
@@ -36,7 +38,9 @@ Typical idle memory usage by service:
 | Transmission | ~25 MB |
 | DuckDNS | ~13 MB |
 | Prunarr | ~5 MB |
-| **Total** | **~1.1 GB** |
+| Prunarr-Guest | ~5 MB |
+| Cron | ~5 MB |
+| **Total** | **~1.4 GB** |
 
 With 4 GB RAM, the OS and services will fit but leave little headroom for Plex transcoding or large libraries. 8 GB gives comfortable margin.
 
@@ -74,6 +78,11 @@ With 4 GB RAM, the OS and services will fit but leave little headroom for Plex t
 | 8191 | TCP | FlareSolverr | Localhost only (`127.0.0.1`) |
 | 8181 | TCP | Tautulli | LAN (host network) |
 | 5055 | TCP | Seerr | LAN (or via Caddy for remote) |
+| 8080 | TCP | Status Page | LAN (or via Caddy for remote) |
+| 51820 | UDP | WireGuard VPN | WAN (remote access) |
+| 51821 | TCP | wg-easy Web UI | Localhost only (`127.0.0.1`) |
+| 8990 | TCP | Sonarr-Guest | Localhost only (`127.0.0.1`) |
+| 7879 | TCP | Radarr-Guest | Localhost only (`127.0.0.1`) |
 
 ### Router
 - Port forwarding for WAN-exposed ports to the server's LAN IP

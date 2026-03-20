@@ -75,12 +75,24 @@ Forward **UDP 51820** → `192.168.1.14:51820`.
 
 ## Client setup
 
+### Admin (manual)
+
 1. Start wg-easy: `docker compose up -d wg-easy`
 2. Open `http://localhost:51821` (from server or SSH tunnel)
 3. Log in with the password
 4. Create clients (e.g. `janos-tv`, `janos-phone`)
 5. Show QR code → scan with WireGuard app on device
 6. On Android TV: set **Always-on VPN** in system settings
+
+### Guests (auto-created during onboarding)
+
+When a guest is approved via the self-service onboarding flow (`/onboard`), a WireGuard client is **auto-created** and the guest receives setup instructions by email:
+
+| Device | Setup method |
+|--------|-------------|
+| Phone / Tablet | Scan QR code or import `.conf` file |
+| Laptop / Desktop | Import `.conf` file into WireGuard app |
+| Android TV | Transfer `.conf` file via USB drive or Google Drive, import in WireGuard app |
 
 ## Verification
 

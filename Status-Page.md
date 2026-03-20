@@ -28,7 +28,7 @@ Green/red badges for each service: Plex, Sonarr, Radarr, Transmission, Prowlarr,
 Total movies, series, and episode counts pulled from Sonarr and Radarr. Shows the delta (added/removed) since your last login.
 
 ### Active Downloads
-Table of current Transmission torrents with name, progress bar, download/upload speeds, ETA, and status.
+Table of current Transmission torrents with name, progress bar, download/upload speeds, ETA, status, and **H&R column** (hit-and-run obligation indicator). Seeding torrents show **ratio** instead of a meaningless ETA.
 
 ### Recent Activity (24h)
 Reverse-chronological timeline of Sonarr and Radarr history events (grabbed, downloaded, imported, deleted).
@@ -46,6 +46,28 @@ The header contains a **Send Guide** button that emails the logged-in user a Qui
 - Auto-cleanup behavior (30-day rule, re-adding to watchlist)
 
 This is useful for onboarding new users — they get a self-contained reference in their inbox.
+
+### Guest View
+
+Guest users see a filtered dashboard with:
+- Guest library stats (Guest TV + Guest Movies only)
+- Quota bar showing current usage vs. the 200 GB limit
+- Filtered active downloads (only guest-category torrents)
+
+### Self-Service Onboarding (`/onboard`)
+
+The `/onboard` endpoint provides self-service guest onboarding:
+1. Guest visits the URL and fills in their name and email
+2. Admin receives a notification and approves the request
+3. Guest completes Trakt device authorization themselves
+4. WireGuard client is auto-created
+5. Plex libraries (Guest TV + Guest Movies) are auto-shared via the v1 API
+
+See [[Guest System]] for the full guest pipeline architecture.
+
+### Favicon
+
+The dashboard includes a custom favicon for easy identification in browser tabs.
 
 ## How It Works
 
@@ -98,7 +120,7 @@ statuspage:
     - TRAKT_LOG=/logs/trakt-sync.log
   volumes:
     - ./config/statuspage:/app/data
-    - /path/to/trakt-sync.log:/logs/trakt-sync.log:ro
+    - cron-logs:/logs:ro
   restart: unless-stopped
 ```
 

@@ -81,9 +81,32 @@ See [[Requirements]] for detailed specs. Minimum:
 
 7. **Seerr** (http://localhost:5055) — Complete the first-run setup wizard (sign in with Plex, connect Sonarr/Radarr). This must be done manually.
 
-8. Install cron jobs — see [[Maintenance]].
+8. Start the cron container (runs all scheduled scripts — no host crontab needed):
+   ```bash
+   docker compose up -d cron
+   ```
+   See [[Maintenance]] for details.
 
 The init script is idempotent — you can re-run it safely. Use `--dry-run` to preview changes without applying them.
+
+## Guest Pipeline
+
+After the main stack is running, you can optionally set up a guest pipeline with separate Sonarr/Radarr instances and isolated media directories. See [[Guest System]] for full details.
+
+Quick version:
+
+```bash
+# Create guest media directories
+mkdir -p $MEDIA_ROOT/media/guest-tv $MEDIA_ROOT/media/guest-movies
+
+# Start guest services
+docker compose up -d sonarr-guest radarr-guest prunarr-guest
+
+# Configure guest instances (root folders, download client, Prowlarr sync)
+./scripts/init-setup.sh --guest
+```
+
+Then create **Guest TV** and **Guest Movies** libraries in Plex. Guest cron jobs run inside the `cron` container automatically. Guests self-onboard at `/onboard` (see [[Guest System]]).
 
 ## Networking
 

@@ -9,7 +9,7 @@ Step-by-step walkthrough of what happens behind the scenes for every user action
 | Step | What happens | When | Component |
 |------|-------------|------|-----------|
 | 1 | You bookmark the movie on trakt.tv or the Trakt app | Immediately | Trakt |
-| 2 | `trakt-sync.sh` runs (hourly cron) — deletes and recreates import lists to bust the 12-hour cache | Next full hour | trakt-sync.sh (Phase 1) |
+| 2 | `trakt-sync.sh` runs (hourly, inside `cron` container) — deletes and recreates import lists to bust the 12-hour cache | Next full hour | trakt-sync.sh (Phase 1) |
 | 3 | `ImportListSync` triggers in Radarr — fetches your fresh Trakt watchlist | Seconds after Phase 1 | Radarr |
 | 4 | Radarr adds "Inception" as monitored and searches for releases via Prowlarr | Automatic | Radarr → Prowlarr |
 | 5 | Prowlarr queries indexers (1337x, YTS, TPB, etc.) and returns results | Seconds | Prowlarr → Indexers |
@@ -101,7 +101,7 @@ Step-by-step walkthrough of what happens behind the scenes for every user action
 
 ## Journey 7: Automated Error Handling
 
-**Nobody does anything** — `queue-cleanup.sh` runs every 30 minutes and handles problems automatically.
+**Nobody does anything** — `queue-cleanup.sh` runs every 30 minutes inside the `cron` container and handles problems automatically.
 
 ### Suspicious file detected (.exe, .msi, etc.)
 

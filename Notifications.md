@@ -109,11 +109,16 @@ curl -X POST http://localhost:5055/api/v1/settings/notifications/email/test \
   -d '{ ... full settings object ... }'
 ```
 
+## Guest Import Notifications
+
+The `guest-notify.sh` script runs every 15 minutes inside the `cron` container and emails guests when new content is imported into their guest libraries (Guest TV / Guest Movies). This keeps guests informed without requiring them to check Plex manually.
+
 ## Per-User vs Global Notifications
 
 | Source | Notification scope | Use case |
 |--------|-------------------|----------|
 | Sonarr/Radarr | Global (all recipients) | Admin alerts (grabs, health issues) |
 | Seerr | Per-user (requester only) | User-facing (request status updates) |
+| guest-notify.sh | Per-guest | Guest import notifications (every 15 min) |
 
 For multi-user setups, have users request media through **Seerr** rather than Trakt watchlists — this way each user gets notified only about their own requests.

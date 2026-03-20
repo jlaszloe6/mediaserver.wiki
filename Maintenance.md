@@ -1,38 +1,33 @@
 # Maintenance
 
-## Cron Jobs
+## Cron Container
 
-Five cron jobs run on the host:
+All scheduled scripts and cron jobs run inside the `cron` Docker container (Alpine-based). There is **zero host footprint** — no host crontab entries needed. Logs are stored in the `cron-logs` Docker volume.
 
 | Command | Description |
 |---------|-------------|
 | `docker exec prunarr prunarr movies remove --watched --days-watched 30 --force` | Delete movies watched 30+ days ago (daily) |
 | `docker exec prunarr prunarr series remove --watched --days-watched 30 --force` | Delete TV series watched 30+ days ago (daily) |
-| `scripts/trakt-sync.sh` | Trakt force-refresh + cleanup + reverse-sync (hourly) |
-| `scripts/plex-cleanup.sh` | Detect items deleted from Plex and remove from Sonarr/Radarr (periodic) |
-| `scripts/queue-cleanup.sh` | Auto-fix stuck imports, reject suspicious files, email alerts (periodic) |
+| `trakt-sync.sh` | Trakt force-refresh + cleanup + reverse-sync (hourly) |
+| `plex-cleanup.sh` | Detect items deleted from Plex and remove from Sonarr/Radarr (periodic) |
+| `queue-cleanup.sh` | Auto-fix stuck imports, reject suspicious files, email alerts (periodic) |
+| `guest-quota.sh` | Enforce 200 GB guest quota (every 15 min) |
+| `guest-notify.sh` | Email guests when new content is imported (every 15 min) |
 
-### Install Cron Jobs
+### Starting the Cron Container
 
 ```bash
-crontab -e
+docker compose up -d cron
 ```
 
-Add entries for each script with appropriate schedules (daily for Prunarr, hourly for Trakt sync, periodic for cleanup scripts). Redirect output to log files for debugging. Example format:
+The cron container starts automatically with the rest of the stack (`restart: unless-stopped`). All schedules are baked into the container image — no manual crontab editing required.
 
-```
-# Prunarr - clean up watched media (30 days after watched)
-<schedule> docker exec prunarr prunarr movies remove --watched --days-watched 30 --force >> /path/to/prunarr-movies.log 2>&1
-<schedule> docker exec prunarr prunarr series remove --watched --days-watched 30 --force >> /path/to/prunarr-series.log 2>&1
+### Viewing Cron Logs
 
-# Trakt watchlist sync
-<schedule> /path/to/mediaserver/scripts/trakt-sync.sh >> /path/to/trakt-sync.log 2>&1
-
-# Plex deletion cleanup
-<schedule> /path/to/mediaserver/scripts/plex-cleanup.sh >> /path/to/plex-cleanup.log 2>&1
-
-# Queue cleanup
-<schedule> /path/to/mediaserver/scripts/queue-cleanup.sh >> /path/to/queue-cleanup.log 2>&1
+```bash
+docker logs cron --tail 50
+# Or inspect the cron-logs volume directly
+docker exec cron ls /logs/
 ```
 
 ## Transmission Orphan Cleanup
@@ -103,20 +98,19 @@ Everything starts automatically on reboot:
 |-----------|-----------|
 | Storage mount (`$MEDIA_ROOT`) | `/etc/fstab` with `auto,_netdev` (if NFS) |
 | Docker service | `systemctl enable docker` |
-| All containers | `restart: unless-stopped` in compose |
-| Cron jobs | `cron` service enabled by default |
+| All containers (including cron) | `restart: unless-stopped` in compose |
 
 If using network storage, a systemd drop-in ensures Docker waits for the mount before starting containers.
 
 ## Dry-Run Mode
 
-All four scripts support `--dry-run` to preview what would happen without making changes:
+All scripts support `--dry-run` to preview what would happen without making changes. Run them inside the cron container:
 
 ```bash
-./scripts/trakt-sync.sh --dry-run
-./scripts/plex-cleanup.sh --dry-run
-./scripts/queue-cleanup.sh --dry-run
-./scripts/transmission-cleanup.sh --dry-run
+docker exec cron /scripts/trakt-sync.sh --dry-run
+docker exec cron /scripts/plex-cleanup.sh --dry-run
+docker exec cron /scripts/queue-cleanup.sh --dry-run
+docker exec cron /scripts/transmission-cleanup.sh --dry-run
 ```
 
 ## Healthchecks

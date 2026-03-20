@@ -20,9 +20,7 @@ You need two accounts:
 | **Trakt** | Your watchlist — add shows/movies here to trigger downloads | [trakt.tv/join](https://trakt.tv/join) |
 | **Plex** | Watching your media (TV, phone, browser, smart TV) | [plex.tv/sign-up](https://www.plex.tv/sign-up/) |
 
-Once you have both accounts, ask the server admin to:
-1. Link your Trakt account to the server
-2. Invite your Plex account to the server's libraries
+Once you have both accounts, visit the server's `/onboard` page to sign up. The admin will approve your request, and you'll receive an email to complete setup (Trakt authorization, VPN config, and Plex library access — all automatic).
 
 ## Adding Movies and TV Shows
 
@@ -118,7 +116,7 @@ Check Seerr — it shows the status of all requests (available, downloading, pen
 This can happen if torrents aren't available for certain episodes. Ask the admin to check.
 
 **Q: Can I watch outside my home?**
-Yes. Use the Plex app (connects directly) or ask the admin for the remote web URL. You need internet access on both ends.
+Yes. Enable the WireGuard VPN on your device (you received the config during onboarding) and use the Plex app. You can also use the remote web URL in a browser. You need internet access on both ends.
 
 **Q: I finished a show. Do I need to do anything?**
 No. Watched content is automatically cleaned up after 30 days. Just remove it from your Trakt watchlist if you don't want new episodes.

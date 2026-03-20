@@ -123,6 +123,15 @@ Key details:
 > [!NOTE]
 > **Import exclusion:** When you delete from Plex, the item stays on your Trakt watchlist but is excluded from re-import. If you want to re-download it later, you'll need to remove the exclusion in Sonarr/Radarr (Settings → Import Lists → Exclusions) and re-add it to your watchlist.
 
+## Guest Trakt Authorization (Two-Phase)
+
+Guest Trakt authorization is part of the self-service onboarding flow (see [[Guest System]]). The guest completes it themselves:
+
+1. **Phase 1:** Guest visits `/onboard`, fills in name and email, admin approves
+2. **Phase 2:** Guest receives a setup link, initiates a Trakt device auth flow, and enters the code at `trakt.tv/activate` themselves
+
+Once authorized, Sonarr-Guest and Radarr-Guest import lists are created automatically for the guest's Trakt watchlist. No admin interaction is needed for the Trakt step.
+
 ## Reverse-Sync: Seerr → Trakt
 
 When someone requests media through Seerr, it goes to Sonarr/Radarr but not to Trakt. The `trakt-sync.sh` script (Phase 3) handles this automatically:
