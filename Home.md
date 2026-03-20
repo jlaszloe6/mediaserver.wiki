@@ -19,6 +19,7 @@ A self-hosted media server stack using Docker Compose. Add movies and TV shows t
 | [DuckDNS](https://www.duckdns.org) | - | Dynamic DNS updater |
 | [Uptime Kuma](https://github.com/louislam/uptime-kuma) | 3001 | Service monitoring and email alerts |
 | Status Page | 8080 | Dashboard with magic link auth (library stats, downloads, activity) |
+| [wg-easy](https://github.com/wg-easy/wg-easy) | 51820/51821 | WireGuard VPN server with web UI |
 
 ## Architecture
 
@@ -54,6 +55,7 @@ Delete from Plex    ──► plex-cleanup.sh ─────────► del
 - [[Notifications]] - Email notification setup
 - [[Language Preferences]] - Quality, subtitle, and language scoring (1080p preferred, English SRT subs, dual-audio)
 - [[Remote Access]] - DuckDNS + Caddy HTTPS reverse proxy
+- [[VPN]] - WireGuard split-tunnel VPN for Plex apps and full LAN access
 - [[Monitoring]] - Uptime Kuma service monitoring and alerts
 - [[Status Page]] - Dashboard with service health, library stats, and activity
 - [[Maintenance]] - Cron jobs and cleanup
