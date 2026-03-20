@@ -104,7 +104,7 @@ Guest onboarding is self-service. Guests visit a URL, fill out a form, and compl
    - Once authorized, Sonarr-Guest and Radarr-Guest import lists are created automatically for the guest's Trakt watchlist
 5. **WireGuard client** is auto-created — guest receives VPN configuration (see [VPN Setup in Onboarding](#vpn-setup-in-onboarding))
 6. **Plex libraries are auto-shared** via the Plex plex.tv API — only **Guest TV** and **Guest Movies** are shared
-7. Guest receives a welcome email with VPN setup instructions and a quick actions guide
+7. Guest receives a welcome email with a link back to the onboarding page (VPN config download, setup instructions, Plex guide)
 
 ### Plex Sharing (plex.tv API)
 
@@ -209,7 +209,7 @@ For each new guest — the process is self-service:
 2. **Admin approves** — guest receives a setup link
 3. **Guest completes Trakt auth** — enters a device code at `trakt.tv/activate`
 4. **Automated steps** — WireGuard client auto-created, Plex Guest TV + Guest Movies auto-shared (plex.tv API), import lists created in Sonarr-Guest/Radarr-Guest
-5. **Guest receives welcome email** — includes VPN config (QR code for phone/tablet, `.conf` for laptop/desktop, `.conf` via USB/Google Drive for Android TV) and quick actions guide
+5. **Guest receives welcome email** — leads with VPN setup (required before Plex), includes button linking back to onboarding page for config download and setup instructions
 
 ## Environment Variables
 
