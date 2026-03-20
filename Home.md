@@ -52,7 +52,7 @@ Delete from Plex    ──► plex-cleanup.sh ─────────► del
 - [[Setup]] - Initial setup guide
 - [[Trakt Integration]] - Watchlist automation (admin)
 - [[Notifications]] - Email notification setup
-- [[Language Preferences]] - Prioritize dual-audio releases in your preferred language
+- [[Language Preferences]] - Quality, subtitle, and language scoring (1080p preferred, English SRT subs, dual-audio)
 - [[Remote Access]] - DuckDNS + Caddy HTTPS reverse proxy
 - [[Monitoring]] - Uptime Kuma service monitoring and alerts
 - [[Status Page]] - Dashboard with service health, library stats, and activity

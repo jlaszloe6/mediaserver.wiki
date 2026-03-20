@@ -4,7 +4,7 @@ The stack can prioritize releases that include your preferred language alongside
 
 ## How It Works
 
-Two mechanisms work together:
+Three mechanisms work together:
 
 ### 1. Indexer Priority
 
@@ -111,6 +111,35 @@ curl -X PUT -H "X-Api-Key: $API_KEY" \
   "http://localhost:8989/api/v3/qualityprofile/$PROFILE_ID" \
   -d '{ ... }'
 ```
+
+### 3. English SRT Subtitle Preference
+
+Releases that include English SRT subtitles are preferred. This ensures soft subs are available out of the box, avoiding Plex transcoding triggered by image-based subtitles (PGS/ASS).
+
+| Custom Format | Conditions | Score | Effect |
+|---|---|---|---|
+| **English SRT Subs** | Has English language AND release name matches `srt\|subs?` | **+100** | Prefer releases bundling English SRT subtitles |
+
+This works alongside the language scoring — a release with Hungarian + Original audio + English SRT subs scores +250 total (the maximum).
+
+### 4. Quality Profile: 1080p Preferred, 4K Fallback
+
+The quality profile **HD-1080p Max** caps preferred quality at Bluray-1080p but allows 4K as a fallback when no 1080p release exists. A custom format penalizes 4K to ensure it's never chosen over an available 1080p release.
+
+| Custom Format | Conditions | Score | Effect |
+|---|---|---|---|
+| **4K (2160p)** | Resolution is 2160p | **-200** | Only grab 4K if nothing else is available |
+
+The cutoff is set to **Bluray-1080p** — once a 1080p release is grabbed, the system won't "upgrade" to 4K.
+
+### Full Scoring Summary
+
+| Custom Format | Score |
+|---|---|
+| Hungarian + Original Language | +150 |
+| English SRT Subs | +100 |
+| Hungarian Only | -50 |
+| 4K (2160p) | -200 |
 
 ## Limitations
 

@@ -91,7 +91,8 @@ Sign in with your Plex account and the server's libraries will appear automatica
 
 - **Check before requesting:** Search Plex first — it might already be there.
 - **TV shows download automatically:** When you add a TV series, all existing episodes download and new episodes download as they air.
-- **Quality:** The server downloads the best available quality. This is usually 1080p, sometimes 4K when available.
+- **Quality:** The server prefers 1080p releases. 4K is only downloaded as a fallback when no 1080p version is available. Releases with English subtitles included are preferred.
+- **Subtitles:** Most downloads include English SRT subtitles. If a movie has no subs, you can enable Plex's subtitle search in the player.
 
 > [!NOTE]
 > **Watchlist sync timing:** The server checks your Trakt watchlist every hour. If you're in a hurry, ask the admin to trigger a manual sync.

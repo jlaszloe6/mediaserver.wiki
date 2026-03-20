@@ -16,6 +16,9 @@
 - With 2 cores, expect only one transcode stream at a time
 - 4+ cores allows multiple simultaneous transcodes or a single 4K transcode
 
+> [!IMPORTANT]
+> **4K transcoding is not supported** without Plex Pass (hardware transcoding) and a modern CPU. The quality profile is set to prefer 1080p and only fall back to 4K when no 1080p release is available. If a 4K file does get grabbed, ensure the Plex client is set to **Original** quality to force direct play — software transcoding 4K will cause constant buffering on most hardware.
+
 ### RAM Breakdown
 
 Typical idle memory usage by service:
