@@ -29,13 +29,17 @@ Add to your `.env`:
 ```bash
 DUCKDNS_TOKEN=your_duckdns_token
 DUCKDNS_SUBDOMAINS=myplex,myseerr
+CADDY_DOMAIN_PLEX=myplex.duckdns.org
+CADDY_DOMAIN_SEERR=myseerr.duckdns.org
+CADDY_DOMAIN_STATUS=mystatus.duckdns.org
 ```
 
-### 3. Update Caddyfile
+### 3. Caddyfile
 
-Edit `caddy/Caddyfile` with your actual subdomain names:
+The `caddy/Caddyfile` uses environment variables for domain names — no editing required. The domains come from the `.env` variables above.
+
 ```caddyfile
-myplex.duckdns.org {
+{$CADDY_DOMAIN_PLEX} {
     tls {
         dns duckdns {env.DUCKDNS_TOKEN}
     }
@@ -50,7 +54,7 @@ myplex.duckdns.org {
     }
 }
 
-myseerr.duckdns.org {
+{$CADDY_DOMAIN_SEERR} {
     tls {
         dns duckdns {env.DUCKDNS_TOKEN}
     }

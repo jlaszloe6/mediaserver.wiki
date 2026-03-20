@@ -39,6 +39,14 @@ Diff of what was added or removed from the library since the last time you logge
 ### Trakt Sync Status
 Last 30 lines from the hourly `trakt-sync.sh` log file.
 
+### Send Guide Button
+The header contains a **Send Guide** button that emails the logged-in user a Quick Actions guide covering:
+- How to add/remove movies and TV shows (Trakt watchlist, Seerr, Plex deletion)
+- Watching tips (Plex apps, web, quality settings, subtitles)
+- Auto-cleanup behavior (30-day rule, re-adding to watchlist)
+
+This is useful for onboarding new users — they get a self-contained reference in their inbox.
+
 ## How It Works
 
 - **Flask + SQLite** single-container app running on the host network
@@ -76,7 +84,7 @@ statuspage:
   environment:
     - SECRET_KEY=${STATUSPAGE_SECRET_KEY}
     - ALLOWED_EMAILS=${STATUSPAGE_ALLOWED_EMAILS}
-    - BASE_URL=https://mystatus.duckdns.org
+    - BASE_URL=${STATUSPAGE_BASE_URL}
     - SONARR_API_KEY=${SONARR_API_KEY}
     - RADARR_API_KEY=${RADARR_API_KEY}
     - PLEX_TOKEN=${PLEX_TOKEN}
