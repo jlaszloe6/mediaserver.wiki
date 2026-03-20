@@ -50,7 +50,7 @@ curl -X POST "http://localhost:8989/api/v3/notification" \
     "fields": [
       {"name": "server", "value": "your-smtp-server"},
       {"name": "port", "value": 587},
-      {"name": "useEncryption", "value": 0},
+      {"name": "useEncryption", "value": 1},
       {"name": "username", "value": "your-smtp-user"},
       {"name": "password", "value": "your-smtp-key"},
       {"name": "from", "value": "your-verified-sender@example.com"},
@@ -95,7 +95,7 @@ curl -X POST http://localhost:5055/api/v1/settings/notifications/email \
       "authUser": "your-smtp-user",
       "authPass": "your-smtp-key"
     },
-    "types": 4062
+    "types": 4062  // bitmask: Media Available + Media Auto-Approved + Media Declined + Media Failed + Test
   }'
 ```
 

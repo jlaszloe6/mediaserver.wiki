@@ -10,11 +10,26 @@ The dashboard shows real-time status, response times, and uptime history for eve
 
 All services listed in the [[Home]] page are monitored via HTTP or TCP checks on their respective localhost ports. Each monitor uses its service's built-in health endpoint.
 
+| Service | Type | Endpoint |
+|---------|------|----------|
+| Plex | HTTP | `localhost:32400/web` |
+| Sonarr | HTTP | `localhost:8989` |
+| Radarr | HTTP | `localhost:7878` |
+| Prowlarr | HTTP | `localhost:9696` |
+| Transmission | HTTP | `localhost:9091` |
+| Tautulli | HTTP | `localhost:8181` |
+| Seerr | HTTP | `localhost:5055` |
+| FlareSolverr | HTTP | `localhost:8191` |
+| Sonarr-Guest | HTTP | `localhost:8990` |
+| Radarr-Guest | HTTP | `localhost:7879` |
+| Status Page | HTTP | `localhost:8080` |
+| wg-easy | HTTP | `localhost:51821` |
+
 Monitors retry multiple times before marking a service as **down**.
 
 ## Email Alerts
 
-When a service goes down or comes back up, an email is sent to the configured address via Brevo SMTP.
+When a service goes down or comes back up, an email is sent to the configured address via Brevo SMTP. Configure SMTP settings through the **Uptime Kuma web UI** (Settings → Notifications) after first launch.
 
 **Subject format:** `[Uptime Kuma] DOWN: Sonarr` / `[Uptime Kuma] UP: Sonarr`
 

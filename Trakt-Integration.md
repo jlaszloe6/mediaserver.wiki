@@ -31,6 +31,9 @@ This returns a `user_code` and `verification_url`. Go to https://trakt.tv/activa
 curl -s -X POST "https://api.trakt.tv/oauth/device/token" \
   -H "Content-Type: application/json" \
   -d "{\"code\":\"DEVICE_CODE\",\"client_id\":\"$TRAKT_CLIENT_ID\",\"client_secret\":\"CLIENT_SECRET\"}"
+
+# The client_secret is the same built-in OAuth secret used by Sonarr/Radarr.
+# Find it in the Sonarr/Radarr source code alongside the client ID.
 ```
 
 ### 3. Create Import Lists
@@ -48,11 +51,13 @@ Set the list sync level so removing from Trakt unmonitors in Sonarr/Radarr:
 # Sonarr
 curl -X PUT "http://localhost:8989/api/v3/config/importlist" \
   -H "X-Api-Key: YOUR_KEY" \
+  -H "Content-Type: application/json" \
   -d '{"listSyncLevel":"keepAndUnmonitor","id":1}'
 
 # Radarr
 curl -X PUT "http://localhost:7878/api/v3/config/importlist" \
   -H "X-Api-Key: YOUR_KEY" \
+  -H "Content-Type: application/json" \
   -d '{"listSyncLevel":"keepAndUnmonitor","id":1}'
 ```
 

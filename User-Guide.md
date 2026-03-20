@@ -114,7 +114,7 @@ Check Seerr — it shows the status of all requests (available, downloading, pen
 This can happen if torrents aren't available for certain episodes. Ask the admin to check.
 
 **Q: Can I watch outside my home?**
-Yes. Enable the WireGuard VPN on your device (you received the config during onboarding) and use the Plex app. You can also use the remote web URL in a browser. You need internet access on both ends.
+Yes. Enable the WireGuard VPN on your device and use the Plex app. Guests receive VPN config during onboarding; the admin sets up VPN clients manually (see [[VPN]]). You can also use the remote web URL in a browser. You need internet access on both ends.
 
 **Q: I finished a show. Do I need to do anything?**
 No. Watched content is automatically cleaned up after 30 days. Just remove it from your Trakt watchlist if you don't want new episodes.

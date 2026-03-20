@@ -38,7 +38,10 @@ Typical idle memory usage by service:
 | Prunarr | ~5 MB |
 | Prunarr-Guest | ~5 MB |
 | Cron | ~5 MB |
-| **Total** | **~1.4 GB** |
+| Uptime Kuma | ~60 MB |
+| Status Page | ~30 MB |
+| wg-easy | ~30 MB |
+| **Total** | **~1.5 GB** |
 
 With 4 GB RAM, the OS and services will fit but leave little headroom for Plex transcoding or large libraries. 8 GB gives comfortable margin.
 
@@ -65,7 +68,7 @@ With 4 GB RAM, the OS and services will fit but leave little headroom for Plex t
 
 | Port | Protocol | Purpose | Exposure |
 |------|----------|---------|----------|
-| 32400 | TCP | Plex | WAN (required for Plex apps) |
+| 32400 | TCP | Plex | LAN (WAN not needed if using [[VPN]]) |
 | 80 | TCP | Caddy HTTP→HTTPS redirect | WAN (remote access only) |
 | 443 | TCP | Caddy HTTPS | WAN (remote access only) |
 | 51413 | TCP/UDP | Transmission peer port | WAN (improves torrent speeds) |
@@ -91,3 +94,4 @@ With 4 GB RAM, the OS and services will fit but leave little headroom for Plex t
 - [Plex](https://plex.tv) — media server account
 - [Trakt.tv](https://trakt.tv) — watchlist sync (optional)
 - [DuckDNS](https://www.duckdns.org) — dynamic DNS for remote access (optional)
+- [Brevo](https://www.brevo.com) — SMTP relay for email notifications (optional)

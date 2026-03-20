@@ -9,7 +9,7 @@ You'll need to create a few free accounts and gather some credentials before set
 | [Plex](https://plex.tv) | Required | Account + [Plex token](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/) |
 | [Trakt.tv](https://trakt.tv) | Required | Account (one per user) |
 | [DuckDNS](https://www.duckdns.org) | Optional | Token + subdomains (only needed for remote access) |
-| [Brevo](https://www.brevo.com) | Optional | SMTP credentials (only needed for email notifications) |
+| [Brevo](https://www.brevo.com) | Optional | SMTP credentials (only needed for email notifications and guest onboarding) |
 
 ### Brevo SMTP (for email notifications)
 
@@ -20,7 +20,7 @@ You'll need to create a few free accounts and gather some credentials before set
 ### DuckDNS (for remote access)
 
 1. Sign in at [duckdns.org](https://www.duckdns.org) with Google/GitHub/etc.
-2. Register your subdomains (e.g. `myserver-plex`, `myserver-seerr`)
+2. Register your subdomains (e.g. `myserver-plex`, `myserver-seerr`, `myserver-status`)
 3. Copy your token from the top of the page
 
 ### Hardware & Software
@@ -43,7 +43,7 @@ See [[Requirements]] for detailed specs. Minimum:
 
 1. Clone the repo:
    ```bash
-   git clone https://github.com/yourusername/mediaserver.git
+   git clone git@github.com:jlaszloe6/mediaserver.git
    cd mediaserver
    ```
 
@@ -79,11 +79,11 @@ See [[Requirements]] for detailed specs. Minimum:
 
 7. **Seerr** (http://localhost:5055) — Complete the first-run setup wizard (sign in with Plex, connect Sonarr/Radarr). This must be done manually.
 
-8. Start the cron container (runs all scheduled scripts — no host crontab needed):
-   ```bash
-   docker compose up -d cron
-   ```
-   See [[Maintenance]] for details.
+8. The cron container starts automatically with the stack (`restart: unless-stopped`). It runs all scheduled scripts — no host crontab needed. See [[Maintenance]] for details.
+
+9. **Uptime Kuma** (http://localhost:3001) — Set up admin credentials on first launch, then configure SMTP for email alerts in the Uptime Kuma web UI. See [[Monitoring]].
+
+10. **Status Page** (http://localhost:8080) — Configure `STATUSPAGE_SECRET_KEY` and `STATUSPAGE_ALLOWED_EMAILS` in `.env`. See [[Status Page]].
 
 The init script is idempotent — you can re-run it safely. Use `--dry-run` to preview changes without applying them.
 

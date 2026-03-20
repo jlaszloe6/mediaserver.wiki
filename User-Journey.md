@@ -32,7 +32,7 @@ Step-by-step walkthrough of what happens behind the scenes for every user action
 | 7 | Sonarr imports completed episodes into `/data/media/tv/` | Automatic | Sonarr |
 | 8 | Plex scans libraries and picks up the new files | Up to 15 min | Plex |
 | 9 | "Severance" appears in Plex | **Total: ~1–2 hours** | Plex |
-| 10 | `trakt-sync.sh` reverse-syncs (Phase 3) — adds "Severance" to all Trakt watchlists | Next hourly cron | trakt-sync.sh (Phase 3) |
+| 10 | `trakt-sync.sh` reverse-syncs (Phase 3) — adds "Severance" to every configured user's Trakt watchlist | Next hourly cron | trakt-sync.sh (Phase 3) |
 | 11 | Seerr shows the request status as "Available" | Automatic | Seerr |
 | 12 | If email notifications are configured, the requester gets an email | Automatic | Seerr → SMTP |
 

@@ -30,6 +30,8 @@ The "Original Language" condition is dynamic — it checks against the movie/sho
 
 ### Scoring Examples
 
+> The examples below use Hungarian as the preferred language (the current configuration). Replace with your own language as needed.
+
 | Release | Original Lang | CF Match | Score |
 |---------|--------------|----------|-------|
 | `Movie.2024.HUN.ENG.1080p` | English | Preferred + Original | +150 |
@@ -86,29 +88,11 @@ Create these in both Sonarr and Radarr under **Settings → Custom Formats → A
 
 ### API Setup
 
-The same configuration can be done via API. The `init-setup.sh` script doesn't currently automate this, but here are the key endpoints:
+The same configuration can be done via API. The `init-setup.sh` script doesn't currently automate this. Key endpoints:
 
-```bash
-# Set indexer priority in Prowlarr
-# GET the indexer, change .priority to 1, PUT it back
-curl -X GET -H "X-Api-Key: $PROWLARR_KEY" \
-  "http://localhost:9696/api/v1/indexer/$INDEXER_ID"
-
-# Create custom format in Sonarr/Radarr
-# Use LanguageSpecification with value=22 (Hungarian) or your language's ID
-# Use value=-2 for "Original" language
-curl -X POST -H "X-Api-Key: $API_KEY" \
-  -H "Content-Type: application/json" \
-  "http://localhost:8989/api/v3/customformat" \
-  -d '{ ... }'
-
-# Assign scores in quality profile
-# GET the profile, update .formatItems[].score, PUT it back
-curl -X PUT -H "X-Api-Key: $API_KEY" \
-  -H "Content-Type: application/json" \
-  "http://localhost:8989/api/v3/qualityprofile/$PROFILE_ID" \
-  -d '{ ... }'
-```
+- **Indexer priority:** `GET /api/v1/indexer/$ID` → change `.priority` to 1 → `PUT` back (Prowlarr)
+- **Custom formats:** `POST /api/v3/customformat` with `LanguageSpecification` conditions — use `value=22` for Hungarian (or your language's ID), `value=-2` for "Original" language (Sonarr/Radarr)
+- **Quality profile scores:** `GET /api/v3/qualityprofile/$ID` → update `.formatItems[].score` → `PUT` back (Sonarr/Radarr)
 
 ### 3. English SRT Subtitle Preference
 
@@ -132,11 +116,13 @@ The cutoff is set to **Bluray-1080p** — once a 1080p release is grabbed, the s
 
 ### Full Scoring Summary
 
+> Scores below use Hungarian as the configured preferred language.
+
 | Custom Format | Score |
 |---|---|
-| Hungarian + Original Language | +150 |
+| Preferred Language + Original Language | +150 |
 | English SRT Subs | +100 |
-| Hungarian Only | -50 |
+| Preferred Language Only | -50 |
 | 4K (2160p) | -200 |
 
 ## Limitations

@@ -2,15 +2,21 @@
 
 All scheduled scripts and cron jobs run inside the `cron` Docker container (Alpine-based). There is **zero host footprint** — no host crontab entries needed. Logs are stored in the `cron-logs` Docker volume.
 
-| Command | Description |
-|---------|-------------|
-| `docker exec prunarr prunarr movies remove --watched --days-watched 30 --force` | Delete movies watched 30+ days ago (daily) |
-| `docker exec prunarr prunarr series remove --watched --days-watched 30 --force` | Delete TV series watched 30+ days ago (daily) |
-| `trakt-sync.sh` | Trakt force-refresh + cleanup + reverse-sync (hourly) |
-| `plex-cleanup.sh` | Detect items deleted from Plex and remove from Sonarr/Radarr (periodic) |
-| `queue-cleanup.sh` | Auto-fix stuck imports, reject suspicious files, email alerts (periodic) |
-| `guest-quota.sh` | Enforce 200 GB guest quota (every 15 min) |
-| `guest-notify.sh` | Email guests when new content is imported (every 15 min) |
+| Schedule | Command | Description |
+|----------|---------|-------------|
+| `0 * * * *` | `trakt-sync.sh` | Trakt force-refresh + cleanup + reverse-sync |
+| `*/30 * * * *` | `plex-cleanup.sh` | Detect items deleted from Plex and remove from Sonarr/Radarr |
+| `*/30 * * * *` | `queue-cleanup.sh` | Auto-fix stuck imports, reject suspicious files, email alerts |
+| `*/15 * * * *` | `guest-quota.sh` | Enforce 200 GB guest quota |
+| `*/15 * * * *` | `guest-notify.sh` | Email guests when new content is imported |
+| `0 3 * * *` | `docker exec prunarr prunarr movies remove ...` | Delete movies watched 30+ days ago |
+| `15 3 * * *` | `docker exec prunarr prunarr series remove ...` | Delete TV series watched 30+ days ago |
+| `0 4 * * *` | `docker exec prunarr-guest prunarr movies remove ...` | Guest movie cleanup |
+| `15 4 * * *` | `docker exec prunarr-guest prunarr series remove ...` | Guest TV cleanup |
+
+> `transmission-cleanup.sh` is not a standalone cron entry — it runs automatically at the end of `trakt-sync.sh` and `plex-cleanup.sh`.
+
+> The cron container requires Docker socket access (`/var/run/docker.sock`) to run `docker exec` commands against Prunarr and Prunarr-Guest.
 
 ### Starting the Cron Container
 
@@ -113,7 +119,7 @@ docker exec cron /scripts/transmission-cleanup.sh --dry-run
 
 ## Healthchecks
 
-Six services have Docker healthchecks configured. Check their status with:
+The following services have Docker healthchecks: Plex, Transmission, Sonarr, Radarr, Prowlarr, Tautulli, Uptime Kuma, Status Page, wg-easy, Sonarr-Guest, and Radarr-Guest. Check their status with:
 
 ```bash
 docker ps --format 'table {{.Names}}\t{{.Status}}'

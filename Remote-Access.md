@@ -18,7 +18,7 @@ Internet ──► Router (ports 80/443) ──► Caddy (HTTPS termination)
 ### 1. Register DuckDNS Subdomains
 
 1. Go to [duckdns.org](https://www.duckdns.org) and sign in
-2. Register two subdomains (e.g., `myplex` and `myseerr`)
+2. Register three subdomains (e.g., `myplex`, `myseerr`, and `mystatus`)
 3. Copy your DuckDNS token
 
 ### 2. Configure Environment
@@ -26,7 +26,7 @@ Internet ──► Router (ports 80/443) ──► Caddy (HTTPS termination)
 Add to your `.env`:
 ```bash
 DUCKDNS_TOKEN=your_duckdns_token
-DUCKDNS_SUBDOMAINS=myplex,myseerr
+DUCKDNS_SUBDOMAINS=myplex,myseerr,mystatus
 CADDY_DOMAIN_PLEX=myplex.duckdns.org
 CADDY_DOMAIN_SEERR=myseerr.duckdns.org
 CADDY_DOMAIN_STATUS=mystatus.duckdns.org
@@ -63,6 +63,21 @@ The `caddy/Caddyfile` uses environment variables for domain names — no editing
         -Server
     }
     reverse_proxy localhost:5055 {
+        header_up X-Real-IP {remote_host}
+    }
+}
+
+{$CADDY_DOMAIN_STATUS} {
+    tls {
+        dns duckdns {env.DUCKDNS_TOKEN}
+    }
+    header {
+        Strict-Transport-Security "max-age=31536000;"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "no-referrer-when-downgrade"
+        -Server
+    }
+    reverse_proxy localhost:8080 {
         header_up X-Real-IP {remote_host}
     }
 }

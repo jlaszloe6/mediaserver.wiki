@@ -42,6 +42,7 @@ Sonarr, Radarr, Prowlarr, Transmission, and FlareSolverr bind to `127.0.0.1`. VP
 |----------|-------------|
 | `WG_HOST` | Public hostname for client endpoint (DuckDNS domain) |
 | `WG_PASSWORD_HASH` | Bcrypt hash for web UI login (`$$` escaped for Docker) |
+| `WG_PASSWORD` | Plain-text password for the wg-easy API (used by the onboarding system to auto-create guest clients) |
 
 Generate the password hash:
 ```bash

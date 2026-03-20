@@ -45,6 +45,7 @@ Trakt Watchlist ◄─► Sonarr/Radarr ──► Prowlarr ──► Indexers
 Watched 30+ days ago ──► Tautulli ──► Prunarr ──► delete from Sonarr/Radarr
 Remove from Trakt   ──► trakt-sync.sh ──────────► delete from Sonarr/Radarr
 Delete from Plex    ──► plex-cleanup.sh ─────────► delete from Sonarr/Radarr
+Orphaned torrents   ──► transmission-cleanup.sh ─► remove from Transmission
 ```
 
 ## Pages

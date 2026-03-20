@@ -76,7 +76,7 @@ Runs every 15 minutes inside the `cron` container. When Prunarr-Guest removes wa
 | Radarr-Guest | 7879 | Movie management (guest pipeline) |
 | Prunarr-Guest | - | Watched media cleanup (guest pipeline) |
 
-These are separate Docker containers with their own config volumes. They connect to the same Prowlarr and Transmission instances as the owner pipeline.
+These are separate Docker containers with their own config volumes. They connect to the same Prowlarr and Transmission instances as the owner pipeline. The cron container needs Docker socket access (`/var/run/docker.sock`) to run `docker exec` commands against Prunarr and Prunarr-Guest.
 
 ### Sonarr-Guest / Radarr-Guest
 
@@ -194,7 +194,11 @@ RADARR_GUEST_API_KEY=<from Radarr-Guest UI>
 GUEST_QUOTA_GB=200
 ```
 
-Restart the status page container to pick up the new variables. Guest cron jobs are handled by the `cron` container — no host crontab changes needed.
+Restart the status page container to pick up the new variables:
+```bash
+docker compose restart statuspage
+```
+Guest cron jobs are handled by the `cron` container — no host crontab changes needed.
 
 ## Per-Guest Onboarding
 
@@ -213,3 +217,4 @@ For each new guest — the process is self-service:
 | `SONARR_GUEST_API_KEY` | Sonarr-Guest API key |
 | `RADARR_GUEST_API_KEY` | Radarr-Guest API key |
 | `GUEST_QUOTA_GB` | Guest media quota in GB (default: 200) |
+| `ADMIN_EMAILS` | Comma-separated admin email addresses for onboarding notifications |

@@ -115,6 +115,11 @@ statuspage:
     - SMTP_USER=${SMTP_USER}
     - SMTP_PASSWORD=${SMTP_PASSWORD}
     - SMTP_FROM=${SMTP_FROM}
+    - SONARR_GUEST_API_KEY=${SONARR_GUEST_API_KEY}
+    - RADARR_GUEST_API_KEY=${RADARR_GUEST_API_KEY}
+    - GUEST_QUOTA_GB=${GUEST_QUOTA_GB}
+    - ADMIN_EMAILS=${ADMIN_EMAILS}
+    - WG_PASSWORD=${WG_PASSWORD}
     - TRAKT_LOG=/logs/trakt-sync.log
   volumes:
     - ./config/statuspage:/app/data
@@ -129,11 +134,19 @@ Host network is required to reach all services on localhost (Plex, Sonarr, Radar
 The status page is added to the Caddyfile alongside the existing Plex and Seerr entries:
 
 ```caddyfile
-mystatus.duckdns.org {
+{$CADDY_DOMAIN_STATUS} {
     tls {
         dns duckdns {env.DUCKDNS_TOKEN}
     }
-    reverse_proxy localhost:8080
+    header {
+        Strict-Transport-Security "max-age=31536000;"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "no-referrer-when-downgrade"
+        -Server
+    }
+    reverse_proxy localhost:8080 {
+        header_up X-Real-IP {remote_host}
+    }
 }
 ```
 
