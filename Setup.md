@@ -10,6 +10,8 @@ You'll need to create a few free accounts and gather some credentials before set
 | [Trakt.tv](https://trakt.tv) | Required | Account (one per user) |
 | [DuckDNS](https://www.duckdns.org) | Optional | Token + subdomains (only needed for remote access) |
 | [Brevo](https://www.brevo.com) | Optional | SMTP credentials (only needed for email notifications and guest onboarding) |
+| [Cloudflare](https://dash.cloudflare.com) | Optional | Turnstile site key + secret (captcha for login and onboarding) |
+| [MaxMind](https://www.maxmind.com/en/geolite2/signup) | Optional | GeoLite2 account (GeoIP country filtering in Caddy) |
 
 ### Brevo SMTP (for email notifications)
 

@@ -41,6 +41,7 @@ Typical idle memory usage by service:
 | Uptime Kuma | ~60 MB |
 | Status Page | ~30 MB |
 | wg-easy | ~30 MB |
+| dnsmasq | ~5 MB |
 | **Total** | **~1.5 GB** |
 
 With 4 GB RAM, the OS and services will fit but leave little headroom for Plex transcoding or large libraries. 8 GB gives comfortable margin.

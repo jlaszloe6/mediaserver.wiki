@@ -92,6 +92,10 @@ The dashboard includes a custom favicon for easy identification in browser tabs.
 | `SMTP_USER` | SMTP username |
 | `SMTP_PASSWORD` | SMTP password |
 | `SMTP_FROM` | Sender email address |
+| `SONARR_TRAKT_CLIENT_ID` | Sonarr's Trakt OAuth client ID (for guest onboarding) |
+| `RADARR_TRAKT_CLIENT_ID` | Radarr's Trakt OAuth client ID (for guest onboarding) |
+| `TURNSTILE_SITE_KEY` | Cloudflare Turnstile site key (captcha on login and onboard) |
+| `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile secret key |
 
 ## Docker Setup
 
@@ -120,6 +124,10 @@ statuspage:
     - GUEST_QUOTA_GB=${GUEST_QUOTA_GB}
     - ADMIN_EMAILS=${ADMIN_EMAILS}
     - WG_PASSWORD=${WG_PASSWORD}
+    - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY}
+    - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY}
+    - SONARR_TRAKT_CLIENT_ID=${SONARR_TRAKT_CLIENT_ID}
+    - RADARR_TRAKT_CLIENT_ID=${RADARR_TRAKT_CLIENT_ID}
     - TRAKT_LOG=/logs/trakt-sync.log
   volumes:
     - ./config/statuspage:/app/data

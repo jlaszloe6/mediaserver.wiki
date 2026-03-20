@@ -1,4 +1,4 @@
-A self-hosted media server stack using Docker Compose (18 containers). Add movies and TV shows to your Trakt watchlist, and they'll automatically download and appear in Plex. Watched content is cleaned up after 30 days. Guests can self-onboard at `/onboard`.
+A self-hosted media server stack using Docker Compose (19 containers). Add movies and TV shows to your Trakt watchlist, and they'll automatically download and appear in Plex. Watched content is cleaned up after 30 days. Guests can self-onboard at `/onboard`.
 
 ## Services
 
@@ -22,6 +22,7 @@ A self-hosted media server stack using Docker Compose (18 containers). Add movie
 | Radarr-Guest | 7879 | Movie management (guest pipeline) |
 | Prunarr-Guest | - | Watched media cleanup (guest pipeline) |
 | Cron | - | Alpine container running all scheduled scripts and cron jobs |
+| dnsmasq | 53 | LAN DNS override for DuckDNS domains (solves hairpin NAT) |
 
 ## Architecture
 
@@ -60,6 +61,6 @@ Orphaned torrents   ──► transmission-cleanup.sh ─► remove from Transmi
 - [[Remote Access]] - DuckDNS + Caddy HTTPS reverse proxy
 - [[VPN]] - WireGuard split-tunnel VPN for Plex apps and full LAN access
 - [[Monitoring]] - Uptime Kuma service monitoring and alerts
-- [[Guest System]] - Self-service guest onboarding, separate pipeline, 200 GB shared quota
+- [[Guest System]] - Self-service guest onboarding, separate pipeline, shared quota
 - [[Status Page]] - Dashboard with service health, library stats, activity, and guest view
 - [[Maintenance]] - Cron container and cleanup scripts

@@ -119,7 +119,7 @@ docker exec cron /scripts/transmission-cleanup.sh --dry-run
 
 ## Healthchecks
 
-The following services have Docker healthchecks: Plex, Transmission, Sonarr, Radarr, Prowlarr, Tautulli, Uptime Kuma, Status Page, wg-easy, Sonarr-Guest, and Radarr-Guest. Check their status with:
+The following services have Docker healthchecks: Plex, Transmission, Sonarr, Radarr, Prowlarr, Tautulli, Uptime Kuma, Status Page, wg-easy, Sonarr-Guest, Radarr-Guest, and dnsmasq. Check their status with:
 
 ```bash
 docker ps --format 'table {{.Names}}\t{{.Status}}'

@@ -7,7 +7,7 @@ Plex apps (without Plex Pass) can't use custom server URLs or the Caddy reverse 
 ## Architecture
 
 ```
-Client (10.13.13.x) ──► WireGuard tunnel ──► Server (10.13.13.1 / 192.168.1.14)
+Client (10.13.13.x) ──► WireGuard tunnel ──► Server (10.13.13.1 / $SERVER_IP)
                                                 ├── Host services (direct)
                                                 │   Plex :32400, Seerr :5055,
                                                 │   Tautulli :8181, Status :8080,
@@ -27,14 +27,14 @@ Uses [wg-easy](https://github.com/wg-easy/wg-easy) — WireGuard with a web UI f
 Only home LAN traffic goes through the VPN. Netflix, YouTube, and other internet traffic goes direct.
 
 - VPN subnet: `10.13.13.0/24`
-- AllowedIPs: `192.168.1.0/24, 10.13.13.0/24`
-- DNS: `192.168.1.1` (home router)
+- AllowedIPs: `$LAN_SUBNET, 10.13.13.0/24`
+- DNS: `$DNS_UPSTREAM` (home router)
 
 ### Localhost-bound services
 
-Sonarr, Radarr, Prowlarr, Transmission, and FlareSolverr bind to `127.0.0.1`. VPN clients at `10.13.13.x` accessing `192.168.1.14:<port>` can't reach them directly.
+Sonarr, Radarr, Prowlarr, Transmission, and FlareSolverr bind to `127.0.0.1`. VPN clients at `10.13.13.x` accessing `$SERVER_IP:<port>` can't reach them directly.
 
-**Fix**: iptables DNAT rules in WG_POST_UP redirect `192.168.1.14:<port>` → `127.0.0.1:<port>` for traffic arriving on `wg0`, plus `route_localnet=1` sysctl to allow routing to loopback.
+**Fix**: iptables DNAT rules in WG_POST_UP redirect `$SERVER_IP:<port>` → `127.0.0.1:<port>` for traffic arriving on `wg0`, plus `route_localnet=1` sysctl to allow routing to loopback.
 
 ### Environment variables
 
@@ -70,7 +70,7 @@ sudo sysctl -w net.ipv4.conf.all.route_localnet=1
 
 ### Router
 
-Forward **UDP 51820** → `192.168.1.14:51820`.
+Forward **UDP 51820** → `$SERVER_IP:51820`.
 
 ## Client setup
 
@@ -98,7 +98,7 @@ When a guest is approved via the self-service onboarding flow (`/onboard`), a Wi
 1. Create a test client and scan QR on phone
 2. Disconnect phone from WiFi (use mobile data)
 3. Enable WireGuard tunnel
-4. Browse to `192.168.1.14:32400` — Plex loads
-5. Browse to `192.168.1.14:8989` — Sonarr loads (tests DNAT)
+4. Browse to `$SERVER_IP:32400` — Plex loads
+5. Browse to `$SERVER_IP:8989` — Sonarr loads (tests DNAT)
 6. Open Plex app — server discovered and playable
 7. Disable WireGuard — confirm services are unreachable (proves split tunnel)

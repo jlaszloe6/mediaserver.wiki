@@ -37,49 +37,45 @@ CADDY_DOMAIN_STATUS=mystatus.duckdns.org
 The `caddy/Caddyfile` uses environment variables for domain names — no editing required. The domains come from the `.env` variables above.
 
 ```caddyfile
-{$CADDY_DOMAIN_PLEX} {
-    tls {
-        dns duckdns {env.DUCKDNS_TOKEN}
-    }
+(security_headers) {
     header {
         Strict-Transport-Security "max-age=31536000;"
         X-Content-Type-Options "nosniff"
         Referrer-Policy "no-referrer-when-downgrade"
         -Server
     }
-    reverse_proxy localhost:32400 {
-        header_up X-Real-IP {remote_host}
+}
+
+(geoip_hungary) {
+    @blocked {
+        not remote_ip 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 127.0.0.0/8
+        not maxmind_geolocation {
+            db_path "/data/geolite2/GeoLite2-Country.mmdb"
+            allow_countries HU
+        }
     }
+    respond @blocked 403
+}
+
+{$CADDY_DOMAIN_PLEX} {
+    tls { dns duckdns {env.DUCKDNS_TOKEN} }
+    import security_headers
+    import geoip_hungary
+    reverse_proxy localhost:32400 { header_up X-Real-IP {remote_host} }
 }
 
 {$CADDY_DOMAIN_SEERR} {
-    tls {
-        dns duckdns {env.DUCKDNS_TOKEN}
-    }
-    header {
-        Strict-Transport-Security "max-age=31536000;"
-        X-Content-Type-Options "nosniff"
-        Referrer-Policy "no-referrer-when-downgrade"
-        -Server
-    }
-    reverse_proxy localhost:5055 {
-        header_up X-Real-IP {remote_host}
-    }
+    tls { dns duckdns {env.DUCKDNS_TOKEN} }
+    import security_headers
+    import geoip_hungary
+    reverse_proxy localhost:5055 { header_up X-Real-IP {remote_host} }
 }
 
 {$CADDY_DOMAIN_STATUS} {
-    tls {
-        dns duckdns {env.DUCKDNS_TOKEN}
-    }
-    header {
-        Strict-Transport-Security "max-age=31536000;"
-        X-Content-Type-Options "nosniff"
-        Referrer-Policy "no-referrer-when-downgrade"
-        -Server
-    }
-    reverse_proxy localhost:8080 {
-        header_up X-Real-IP {remote_host}
-    }
+    tls { dns duckdns {env.DUCKDNS_TOKEN} }
+    import security_headers
+    import geoip_hungary
+    reverse_proxy localhost:8080 { header_up X-Real-IP {remote_host} }
 }
 ```
 
@@ -122,15 +118,18 @@ From a phone on mobile data, open `https://myplex.duckdns.org` and `https://myse
 
 ## LAN Access (Same Domain)
 
-For the DuckDNS domains to work on your local network, you need one of:
+A **dnsmasq** container resolves the DuckDNS domains to the server's LAN IP automatically. Point your devices' DNS to the server IP (`$SERVER_IP`) — either per-device or via your router's DHCP DNS setting.
 
-1. **Router DNS override** (best) — point the domains to your server's LAN IP
-2. **Hairpin NAT** — if your router supports it, no extra config needed
+If dnsmasq is not used, alternatives:
+
+1. **Router DNS override** — point the domains to your server's LAN IP
+2. **Hairpin NAT** — if your router supports it
 3. **`/etc/hosts`** — add entries on each local device
 
 ## Notes
 
-- The custom Caddy image (`caddy/Dockerfile`) includes the [caddy-dns/duckdns](https://github.com/caddy-dns/duckdns) plugin for DNS-01 challenges
+- The custom Caddy image (`caddy/Dockerfile`) includes [caddy-dns/duckdns](https://github.com/caddy-dns/duckdns) for DNS-01 challenges and [caddy-maxmind-geolocation](https://github.com/porech/caddy-maxmind-geolocation) for GeoIP country filtering
+- GeoIP filter allows only Hungarian IPs (plus private/LAN ranges). Requires `MAXMIND_ACCOUNT_ID` and `MAXMIND_LICENSE_KEY` in `.env`. GeoLite2 database is downloaded on first start and refreshed weekly by cron
 - Caddy uses `network_mode: host` to reach Plex and Seerr on localhost
 - The build step requires `network: host` in compose due to IPv6 connectivity issues in the default bridge network
 - Without Plex Pass, the reverse proxy is useful for **web browser access**. Plex apps connect via [[VPN|WireGuard VPN]] instead
