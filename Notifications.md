@@ -1,5 +1,3 @@
-# Notifications
-
 Email notifications are sent via [Brevo](https://www.brevo.com) (formerly Sendinblue) SMTP relay.
 
 ## SMTP Setup (Brevo)

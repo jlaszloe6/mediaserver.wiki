@@ -1,5 +1,3 @@
-# Status Page
-
 A lightweight dashboard showing the real-time state of all media server services. Accessible remotely via magic link authentication — no passwords to remember.
 
 ## Access

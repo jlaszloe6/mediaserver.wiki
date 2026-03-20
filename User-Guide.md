@@ -1,5 +1,3 @@
-# User Guide
-
 This guide is for anyone with access to the media server. No technical knowledge required.
 
 ## How It Works

@@ -1,5 +1,3 @@
-# Remote Access
-
 HTTPS access to Plex and Seerr from outside your LAN using [DuckDNS](https://www.duckdns.org) dynamic DNS and [Caddy](https://caddyserver.com) reverse proxy with automatic Let's Encrypt certificates.
 
 ## How It Works

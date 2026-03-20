@@ -1,5 +1,3 @@
-# Media Server
-
 A self-hosted media server stack using Docker Compose (18 containers). Add movies and TV shows to your Trakt watchlist, and they'll automatically download and appear in Plex. Watched content is cleaned up after 30 days. Guests can self-onboard at `/onboard`.
 
 ## Services

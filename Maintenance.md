@@ -1,5 +1,3 @@
-# Maintenance
-
 ## Cron Container
 
 All scheduled scripts and cron jobs run inside the `cron` Docker container (Alpine-based). There is **zero host footprint** — no host crontab entries needed. Logs are stored in the `cron-logs` Docker volume.

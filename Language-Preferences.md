@@ -1,5 +1,3 @@
-# Language Preferences
-
 The stack can prioritize releases that include your preferred language alongside the original language. This is useful for bilingual households — you get dual-audio releases when available, but never lose the original language track.
 
 ## How It Works

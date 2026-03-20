@@ -1,5 +1,3 @@
-# Guest System
-
 A separate download-and-cleanup pipeline for guest users with **self-service onboarding**. Guests get their own Sonarr, Radarr, and Prunarr instances with isolated media directories and a shared **200 GB quota**. The owner pipeline is completely unchanged.
 
 ## Architecture

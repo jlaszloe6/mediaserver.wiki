@@ -1,5 +1,3 @@
-# User Journey
-
 Step-by-step walkthrough of what happens behind the scenes for every user action.
 
 ## Journey 1: Add a Movie via Trakt

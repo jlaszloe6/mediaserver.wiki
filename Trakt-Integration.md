@@ -1,5 +1,3 @@
-# Trakt Integration
-
 ## Overview
 
 Trakt provides watchlist-based automation:

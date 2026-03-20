@@ -1,5 +1,3 @@
-# VPN
-
 WireGuard VPN for remote access to Plex and all media server services from Android TV and phones when outside the home network.
 
 ## Why VPN instead of reverse proxy?

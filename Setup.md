@@ -1,5 +1,3 @@
-# Setup
-
 ## Before You Start
 
 You'll need to create a few free accounts and gather some credentials before setup.

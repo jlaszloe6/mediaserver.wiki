@@ -1,5 +1,3 @@
-# Monitoring
-
 [Uptime Kuma](https://github.com/louislam/uptime-kuma) monitors all services and sends email alerts when something goes down.
 
 ## Dashboard
