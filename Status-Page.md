@@ -29,7 +29,7 @@ Total movies, series, and episode counts pulled from Sonarr and Radarr. Shows th
 Table of current Transmission torrents with name, progress bar, download/upload speeds, ETA, status, and **H&R column** (hit-and-run obligation indicator). Seeding torrents show **ratio** instead of a meaningless ETA.
 
 ### Recent Activity (24h)
-Reverse-chronological timeline of Sonarr and Radarr history events (grabbed, downloaded, imported, deleted).
+Reverse-chronological timeline of Sonarr and Radarr history events with readable labels: Searching, Downloaded, Failed, Deleted, Renamed. Timestamps converted to local time (Europe/Budapest).
 
 ### Since Last Login
 Diff of what was added or removed from the library since the last time you logged in. Each user gets their own snapshot history.
@@ -41,6 +41,8 @@ Last 30 lines from the hourly `trakt-sync.sh` log file.
 The header contains a **Send Guide** button that emails the logged-in user a Quick Actions guide covering:
 - How to add/remove movies and TV shows (Trakt watchlist, Seerr, Plex deletion)
 - Watching tips (Plex apps, web, quality settings, subtitles)
+- Remote access (VPN required, WireGuard setup reminder)
+- Status page (magic link login, what's available)
 - Auto-cleanup behavior (30-day rule, re-adding to watchlist)
 
 This is useful for onboarding new users — they get a self-contained reference in their inbox.
@@ -70,11 +72,17 @@ The dashboard includes a custom favicon for easy identification in browser tabs.
 ## How It Works
 
 - **Flask + SQLite** single-container app running on the host network
+- **Modular structure**: `app.py` (init) → `config.py`, `db.py`, `auth.py`, `services/*`, `routes/*`
+- **Blueprints**: `auth_bp` (login/logout), `dashboard_bp` (main view), `admin_bp` (guest management), `onboard_bp` (self-service onboarding)
 - All API calls happen in parallel with timeouts
 - Library snapshots are saved per user on each login
-- Session cookies: httponly, secure, samesite
+- Session cookies: Secure, HttpOnly, SameSite=Lax
 - CSRF protection on all forms
-- Login tokens are hashed before storage
+- Login tokens are hashed (SHA-256) before storage
+- Onboarding tokens expire after `ONBOARD_TOKEN_TTL_DAYS` (default: 7 days), reset on admin approval
+- Custom error pages (400, 403, 404, 500) matching the dark theme
+- All emails use a shared dark template with logo, sender name "Freya Media Server"
+- Favicon logo displayed on every page
 
 ## Environment Variables
 
@@ -162,4 +170,11 @@ Add your status page subdomain to `DUCKDNS_SUBDOMAINS` in `.env` and restart Duc
 
 ## Data Storage
 
-SQLite database persisted at `./config/statuspage/`. Stores user sessions, single-use login tokens, and per-user library snapshots.
+SQLite database persisted at `./config/statuspage/`. Stores user sessions, single-use login tokens, guest accounts, onboarding state, and per-user library snapshots.
+
+## Related pages
+- [Architecture](Architecture) — system overview and control plane
+- [Guest System](Guest-System) — onboarding flow and guest pipeline
+- [Notifications](Notifications) — email notification sources and configuration
+- [Security Model](Security-Model) — authentication and trust model
+- [Backup](Backup) — status page DB backup strategy
