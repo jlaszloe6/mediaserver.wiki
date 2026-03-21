@@ -68,15 +68,17 @@ Seerr shows you the status of every title — whether it's already available, do
 
 ## Watching on Plex
 
-### Web Browser
+### Web Browser (no VPN needed)
 
-Ask the admin for the Plex web URL.
+Open the Plex web URL in any browser — laptop, desktop, or phone. Sign in with your Plex account. **No VPN required.** Ask the admin for the URL if you don't have it.
 
-### Plex Apps (recommended)
+### Plex App (VPN required)
 
-Install the Plex app on any of these:
+The Plex app on phones and Android TV requires a **VPN connection** to reach the server. Install WireGuard, import the config you received during onboarding, and enable it before opening the Plex app.
+
+Available on:
 - Phone/tablet (iOS, Android)
-- Smart TV (Samsung, LG, etc.)
+- Smart TV / Android TV
 - Streaming devices (Roku, Apple TV, Fire TV, Chromecast)
 - Game consoles (PlayStation, Xbox)
 - Desktop (Windows, Mac, Linux)
@@ -114,7 +116,7 @@ Check Seerr — it shows the status of all requests (available, downloading, pen
 This can happen if torrents aren't available for certain episodes. Ask the admin to check.
 
 **Q: Can I watch outside my home?**
-Yes. Enable the WireGuard VPN on your device and use the Plex app. Guests receive VPN config during onboarding; the admin sets up VPN clients manually (see [[VPN]]). You can also use the remote web URL in a browser. You need internet access on both ends.
+Yes. Via **web browser** — just use the Plex web URL, no VPN needed. Via **Plex app** (phone/TV) — enable the WireGuard VPN first. Guests receive VPN config during onboarding; the admin sets up VPN clients manually (see [[VPN]]).
 
 **Q: I finished a show. Do I need to do anything?**
 No. Watched content is automatically cleaned up after 30 days. Just remove it from your Trakt watchlist if you don't want new episodes.
