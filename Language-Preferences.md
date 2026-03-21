@@ -86,9 +86,9 @@ Create these in both Sonarr and Radarr under **Settings → Custom Formats → A
 
 4. Save
 
-### API Setup
+### API Setup (Automated)
 
-The same configuration can be done via API. The `init-setup.sh` script doesn't currently automate this. Key endpoints:
+The `init-setup.sh` script automates all of this — custom formats, quality profile, and scoring. Key endpoints used:
 
 - **Indexer priority:** `GET /api/v1/indexer/$ID` → change `.priority` to 1 → `PUT` back (Prowlarr)
 - **Custom formats:** `POST /api/v3/customformat` with `LanguageSpecification` conditions — use `value=22` for Hungarian (or your language's ID), `value=-2` for "Original" language (Sonarr/Radarr)

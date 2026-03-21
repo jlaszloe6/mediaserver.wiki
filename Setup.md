@@ -77,9 +77,10 @@ This creates a dedicated `mediaserver` system user that owns the runtime at `/op
    ./scripts/init-setup.sh
    ```
    This configures:
+   - **Quality profiles** — Custom formats (Hungarian+Original +150, English SRT Subs +100, Hungarian Only -50, 4K -200) and "HD-1080p Max" profile
    - **Prowlarr** — Indexers (1337x, EZTV, YTS, TPB, LimeTorrents, Knaben), FlareSolverr proxy, Sonarr/Radarr application sync
-   - **Sonarr** — Root folder `/data/media/tv`, Transmission download client
-   - **Radarr** — Root folder `/data/media/movies`, Transmission download client
+   - **Sonarr** — Root folder `/data/media/tv`, Transmission download client, Plex notification
+   - **Radarr** — Root folder `/data/media/movies`, Transmission download client, Plex notification
    - **Transmission** — Seed ratio limit (2.0) and idle limit (30 min)
    - **Tautulli** — Plex server connection
 
