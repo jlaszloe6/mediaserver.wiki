@@ -1,4 +1,4 @@
-Email notifications are sent via [Brevo](https://www.brevo.com) (formerly Sendinblue) SMTP relay.
+Email notifications are sent via [Brevo](https://www.brevo.com) (formerly Sendinblue) SMTP relay. All emails use a consistent dark theme matching the status page and show "Freya Media Server" as the sender name.
 
 ## SMTP Setup (Brevo)
 
@@ -19,104 +19,77 @@ SMTP_USER=your-smtp-user
 SMTP_PASSWORD=your-smtp-key
 SMTP_FROM=your-verified-sender@example.com
 SMTP_TO=recipient@example.com
-SEERR_SENDER_NAME=Media Server
 ```
 
 Then run `./scripts/init-setup.sh` — it configures Sonarr, Radarr, and Seerr email notifications automatically.
 
-## Sonarr / Radarr
+## Notification Sources
 
-Global notifications — all events go to all configured recipients.
+### Status Page (all dark-themed HTML emails)
 
-**Triggers:**
-- **Grab** — release sent to Transmission
-- **Import Complete** — download imported into library
-- **Upgrade** — better quality version found
+| Event | Recipient | Subject |
+|-------|-----------|---------|
+| Login request | User | Status Page Login |
+| Send Guide button | User | Media Server - Quick Actions Guide |
+| Guest requests access | Each admin (`ADMIN_EMAILS`) | New guest request: {name} |
+| Admin approves guest | Guest | You're approved! Continue your setup |
+| Admin rejects guest | Guest | Media Server access update |
+| Guest completes onboarding | Guest | Welcome to the Media Server! |
+| Guest completes onboarding | Each admin (`ADMIN_EMAILS`) | Guest onboarding complete: {name} |
+
+### Sonarr / Radarr (built-in notifications)
+
+Emails the owner (`SMTP_TO`) on these events:
+
+- **Import Complete** — download imported into library and ready to watch
+- **Upgrade** — better quality version found and imported
 - **Health Issue** — service problem detected
 
-**Configure via API:**
-```bash
-curl -X POST "http://localhost:8989/api/v3/notification" \
-  -H "X-Api-Key: YOUR_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "Email",
-    "implementation": "Email",
-    "configContract": "EmailSettings",
-    "onGrab": true,
-    "onImportComplete": true,
-    "onUpgrade": true,
-    "onHealthIssue": true,
-    "fields": [
-      {"name": "server", "value": "your-smtp-server"},
-      {"name": "port", "value": 587},
-      {"name": "useEncryption", "value": 1},
-      {"name": "username", "value": "your-smtp-user"},
-      {"name": "password", "value": "your-smtp-key"},
-      {"name": "from", "value": "your-verified-sender@example.com"},
-      {"name": "to", "value": ["recipient@example.com"]}
-    ]
-  }'
-```
+> **Grab notifications are disabled** — they fire when a download starts searching, which is low-value noise. You only need to know when content is ready to watch (Import Complete).
 
-## Seerr
+### Seerr (per-user notifications)
 
-Per-user notifications — each user is notified about their own requests only.
-
-**Features:**
-- Users who request media through Seerr get notified when it becomes available
+Each user who requests media through Seerr gets notified about their own requests:
+- Media available
+- Media auto-approved
+- Media declined
 - Poster images embedded in emails
-- Users must have an email address set in their profile (`userEmailRequired: true`)
+- Users must have an email address set in their profile
 
-**Configure via API:**
-```bash
-# Authenticate (using Plex token)
-curl -X POST http://localhost:5055/api/v1/auth/plex \
-  -H "Content-Type: application/json" \
-  -d '{"authToken":"YOUR_PLEX_TOKEN"}' -c cookies.txt
+### Shell Scripts (cron)
 
-# Set email notification settings
-curl -X POST http://localhost:5055/api/v1/settings/notifications/email \
-  -b cookies.txt \
-  -H "Content-Type: application/json" \
-  -d '{
-    "enabled": true,
-    "embedPoster": true,
-    "options": {
-      "userEmailRequired": true,
-      "emailFrom": "your-verified-sender@example.com",
-      "smtpHost": "your-smtp-server",
-      "smtpPort": 587,
-      "secure": false,
-      "ignoreTls": false,
-      "requireTls": false,
-      "allowSelfSigned": false,
-      "senderName": "Your Server Name",
-      "authUser": "your-smtp-user",
-      "authPass": "your-smtp-key"
-    },
-    "types": 4062  // bitmask: Media Available + Media Auto-Approved + Media Declined + Media Failed + Test
-  }'
-```
+| Script | Schedule | Recipient | Event |
+|--------|----------|-----------|-------|
+| `guest-notify.sh` | Every 15 min | Individual guest | New content imported into guest libraries |
+| `queue-cleanup.sh` | Every 30 min | Owner (`SMTP_TO`) | Suspicious files, stuck imports, stalled downloads |
 
-**Testing:** Pass the full settings object to the test endpoint — an empty body will fail:
-```bash
-curl -X POST http://localhost:5055/api/v1/settings/notifications/email/test \
-  -b cookies.txt \
-  -H "Content-Type: application/json" \
-  -d '{ ... full settings object ... }'
-```
+### Uptime Kuma
 
-## Guest Import Notifications
-
-The `guest-notify.sh` script runs every 15 minutes inside the `cron` container and emails guests when new content is imported into their guest libraries (Guest TV / Guest Movies). This keeps guests informed without requiring them to check Plex manually.
+Service up/down alerts via Brevo SMTP. Configure through the Uptime Kuma web UI (Settings → Notifications).
 
 ## Per-User vs Global Notifications
 
-| Source | Notification scope | Use case |
-|--------|-------------------|----------|
-| Sonarr/Radarr | Global (all recipients) | Admin alerts (grabs, health issues) |
-| Seerr | Per-user (requester only) | User-facing (request status updates) |
-| guest-notify.sh | Per-guest | Guest import notifications (every 15 min) |
+| Source | Scope | Use case |
+|--------|-------|----------|
+| Sonarr/Radarr | Global (owner only) | Import complete, upgrades, health issues |
+| Seerr | Per-user (requester only) | Request status updates |
+| Status Page | Targeted (user/guest/admin) | Auth, onboarding, management |
+| guest-notify.sh | Per-guest | New content available |
+| queue-cleanup.sh | Global (owner only) | Download queue alerts |
+| Uptime Kuma | Global (configured recipient) | Service health alerts |
 
 For multi-user setups, have users request media through **Seerr** rather than Trakt watchlists — this way each user gets notified only about their own requests.
+
+## One-Time Maintenance
+
+To disable onGrab on an existing install (if it was enabled previously):
+
+```bash
+./scripts/disable-ongrab.sh
+```
+
+## Related pages
+- [Setup](Setup) — initial configuration
+- [Status Page](Status-Page) — dashboard and guest management
+- [Guest System](Guest-System) — onboarding flow
+- [Monitoring](Monitoring) — Uptime Kuma service health alerts
