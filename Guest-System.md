@@ -68,6 +68,8 @@ A shared quota (configured via `GUEST_QUOTA_GB`, default: 100 GB) applies to all
 
 Runs every 15 minutes inside the `cron` container. When Prunarr-Guest removes watched content, space is freed and the pipeline resumes automatically.
 
+> The quota value is enforced at runtime from `GUEST_QUOTA_GB` and not hardcoded anywhere in the system.
+
 ## Guest Services
 
 | Service | Port | Description |
