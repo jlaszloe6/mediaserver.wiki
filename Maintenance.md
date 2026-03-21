@@ -7,7 +7,7 @@ All scheduled scripts and cron jobs run inside the `cron` Docker container (Alpi
 | `0 * * * *` | `trakt-sync.sh` | Trakt force-refresh + cleanup + reverse-sync |
 | `*/30 * * * *` | `plex-cleanup.sh` | Detect items deleted from Plex and remove from Sonarr/Radarr |
 | `*/30 * * * *` | `queue-cleanup.sh` | Auto-fix stuck imports, reject suspicious files, email alerts |
-| `*/15 * * * *` | `guest-quota.sh` | Enforce 200 GB guest quota |
+| `*/15 * * * *` | `guest-quota.sh` | Enforce guest quota (`GUEST_QUOTA_GB`, default: 100 GB) |
 | `*/15 * * * *` | `guest-notify.sh` | Email guests when new content is imported |
 | `0 3 * * *` | `docker exec prunarr prunarr movies remove ...` | Delete movies watched 30+ days ago |
 | `15 3 * * *` | `docker exec prunarr prunarr series remove ...` | Delete TV series watched 30+ days ago |

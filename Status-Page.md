@@ -49,7 +49,7 @@ This is useful for onboarding new users — they get a self-contained reference 
 
 Guest users see a filtered dashboard with:
 - Guest library stats (Guest TV + Guest Movies only)
-- Quota bar showing current usage vs. the 200 GB limit
+- Quota bar showing current usage vs. the configured `GUEST_QUOTA_GB` limit (default: 100 GB)
 - Filtered active downloads (only guest-category torrents)
 
 ### Self-Service Onboarding (`/onboard`)

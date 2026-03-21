@@ -1,4 +1,4 @@
-A separate download-and-cleanup pipeline for guest users with **self-service onboarding**. Guests get their own Sonarr, Radarr, and Prunarr instances with isolated media directories and a shared **200 GB quota**. The owner pipeline is completely unchanged.
+A separate download-and-cleanup pipeline for guest users with **self-service onboarding**. Guests get their own Sonarr, Radarr, and Prunarr instances with isolated media directories and a shared storage quota (default: 100 GB, configurable via `GUEST_QUOTA_GB` in `.env`). The owner pipeline is completely unchanged.
 
 ## Architecture
 
@@ -59,10 +59,10 @@ Guest libraries are **not** shared with the owner's Plex account by default. Eac
 
 ## Quota
 
-A shared **200 GB quota** applies to all guest media combined (`guest-tv` + `guest-movies`). The `guest-quota.sh` script enforces this:
+A shared quota (configured via `GUEST_QUOTA_GB`, default: 100 GB) applies to all guest media combined (`guest-tv` + `guest-movies`). The `guest-quota.sh` script enforces this:
 
 1. Checks total size of `$MEDIA_ROOT/media/guest-tv` and `$MEDIA_ROOT/media/guest-movies`
-2. If over 200 GB, pauses Sonarr-Guest and Radarr-Guest (sets monitored items to unmonitored to stop new grabs)
+2. If over quota, pauses guest torrents in Transmission (identified by download directory)
 3. If under quota, re-enables them
 4. Logs current usage and action taken
 
@@ -148,7 +148,7 @@ All guest cron jobs run inside the `cron` container alongside the owner jobs (se
 
 | Schedule | Command | Description |
 |----------|---------|-------------|
-| Every 15 min | `guest-quota.sh` | Enforce 200 GB guest quota |
+| Every 15 min | `guest-quota.sh` | Enforce guest quota (`GUEST_QUOTA_GB`) |
 | Every 15 min | `guest-notify.sh` | Email guests when new content is imported |
 | Daily 4:00 AM | `docker exec prunarr-guest prunarr movies remove --watched --days-watched 30 --force` | Guest movie cleanup |
 | Daily 4:00 AM | `docker exec prunarr-guest prunarr series remove --watched --days-watched 30 --force` | Guest TV cleanup |
@@ -192,7 +192,7 @@ Add to `.env`:
 ```bash
 SONARR_GUEST_API_KEY=<from Sonarr-Guest UI>
 RADARR_GUEST_API_KEY=<from Radarr-Guest UI>
-GUEST_QUOTA_GB=200
+GUEST_QUOTA_GB=100
 ```
 
 Restart the status page container to pick up the new variables:
@@ -217,5 +217,5 @@ For each new guest — the process is self-service:
 |----------|-------------|
 | `SONARR_GUEST_API_KEY` | Sonarr-Guest API key |
 | `RADARR_GUEST_API_KEY` | Radarr-Guest API key |
-| `GUEST_QUOTA_GB` | Guest media quota in GB (default: 200) |
+| `GUEST_QUOTA_GB` | Guest media quota in GB (default: 100) |
 | `ADMIN_EMAILS` | Comma-separated admin email addresses for onboarding notifications |
