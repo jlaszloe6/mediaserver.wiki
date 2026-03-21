@@ -70,6 +70,17 @@ Guests are isolated through separation, not sandboxing:
 - Create additional guest accounts (requires admin approval)
 - Access services not routed through VPN DNAT rules
 
+## Runtime Isolation
+
+The stack runs as a dedicated `mediaserver` system user (no login shell, in docker group):
+
+- **Runtime**: `/opt/mediaserver` (owned by `mediaserver`, group-writable with setgid)
+- **Containers**: PUID/PGID set via `.env` to match the `mediaserver` user's UID/GID
+- **GitHub Actions runner**: systemd service running as `mediaserver`
+- **Admin access**: developer user is in the `mediaserver` group for interactive management
+- **SSH deploy keys**: stored in `/opt/mediaserver/.ssh/`, included in daily backup
+- **`.ssh/`** added to `.gitignore` to prevent accidental commits
+
 ## Secrets Management
 
 All secrets live in `.env` (gitignored, never committed):
@@ -92,6 +103,7 @@ Scripts load secrets via `source .env` (not grep+cut). Docker services receive t
 - **Rate limiting is in-memory**: resets on app restart. Acceptable for homelab, not suitable for high-traffic deployment.
 - **No IP-based blocking**: rate limiting tracks by email only. An attacker could enumerate emails (but responses are constant — "if registered, link sent").
 - **Docker socket exposure**: the cron container has `/var/run/docker.sock` mounted (needed for `docker exec` into Prunarr). This gives it root-equivalent access to the host. Acceptable because the cron container runs trusted code only.
+- **PAM SSH agent auth**: passwordless sudo for SSH key-authenticated sessions via `pam_ssh_agent_auth`. Password-based or TTY logins still require sudo password.
 - **GeoIP is not foolproof**: VPN users from other countries can appear as Hungarian. This is a convenience filter, not a security boundary.
 - **Guest tokens are URL-based**: anyone with the onboarding URL can complete setup. Tokens expire after 7 days and are single-use per guest email.
 

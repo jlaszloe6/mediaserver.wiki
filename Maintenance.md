@@ -9,6 +9,7 @@ All scheduled scripts and cron jobs run inside the `cron` Docker container (Alpi
 | `*/30 * * * *` | `queue-cleanup.sh` | Auto-fix stuck imports, reject suspicious files, email alerts |
 | `*/15 * * * *` | `guest-quota.sh` | Enforce guest quota (`GUEST_QUOTA_GB`, default: 100 GB) |
 | `*/15 * * * *` | `guest-notify.sh` | Email guests when new content is imported |
+| `30 2 * * *` | `backup.sh` | Config backup to NAS |
 | `0 3 * * *` | `docker exec prunarr prunarr movies remove ...` | Delete movies watched 30+ days ago |
 | `15 3 * * *` | `docker exec prunarr prunarr series remove ...` | Delete TV series watched 30+ days ago |
 | `0 4 * * *` | `docker exec prunarr-guest prunarr movies remove ...` | Guest movie cleanup |
@@ -81,9 +82,9 @@ docker exec prunarr prunarr movies remove --watched --days-watched 30 --force
 
 ## Plex Library Scanning
 
-Media files are on network storage, so filesystem events (inotify) don't work. Sonarr/Radarr also can't notify Plex directly because they run on the bridge network.
+Media files are on network storage, so filesystem events (inotify) don't work. However, Sonarr/Radarr (all 4 instances) have **Plex notifications** configured — they trigger a library scan immediately after importing a download.
 
-Instead, Plex is configured to scan its libraries periodically:
+As a fallback, Plex also scans periodically:
 
 | Setting | Value | Description |
 |---------|-------|-------------|
@@ -92,7 +93,7 @@ Instead, Plex is configured to scan its libraries periodically:
 | `FSEventLibraryPartialScanEnabled` | `1` | Only scan changed folders |
 | `ScannerLowPriority` | `1` | Don't impact playback performance |
 
-After a download completes, it may take up to 15 minutes for the new content to appear in Plex.
+New content typically appears in Plex within seconds of import (via notification). The 15-minute periodic scan is a safety net.
 
 ## Boot Order
 
@@ -103,8 +104,11 @@ Everything starts automatically on reboot:
 | Storage mount (`$MEDIA_ROOT`) | `/etc/fstab` with `auto,_netdev` (if NFS) |
 | Docker service | `systemctl enable docker` |
 | All containers (including cron) | `restart: unless-stopped` in compose |
+| GitHub Actions runner | `systemctl enable` (runs as `mediaserver` user) |
 
 If using network storage, a systemd drop-in ensures Docker waits for the mount before starting containers.
+
+Verify everything recovered with `./scripts/reboot-test.sh` (checks NFS, containers, endpoints, DBs, cron, TLS, backups).
 
 ## Dry-Run Mode
 

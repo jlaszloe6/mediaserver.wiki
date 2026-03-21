@@ -28,7 +28,7 @@ Only home LAN traffic goes through the VPN. Netflix, YouTube, and other internet
 
 - VPN subnet: `10.13.13.0/24`
 - AllowedIPs: `$LAN_SUBNET, 10.13.13.0/24`
-- DNS: `$DNS_UPSTREAM` (home router)
+- DNS: `$SERVER_IP` (dnsmasq — resolves DuckDNS domains to LAN IP within the tunnel)
 
 ### Localhost-bound services
 

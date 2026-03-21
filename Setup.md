@@ -41,23 +41,33 @@ See [[Requirements]] for detailed specs. Minimum:
   └── watch/
   ```
 
+## Server Provisioning
+
+On a fresh Ubuntu 24.04 install, run the server setup script to configure the system (mediaserver user, NFS, firewall, sysctl, PAM, systemd):
+
+```bash
+sudo SERVER_IP=192.168.1.x NAS_IP=192.168.1.x NAS_EXPORT=/volume1/... ADMIN_USER=yourusername ./scripts/server-setup.sh
+```
+
+This creates a dedicated `mediaserver` system user that owns the runtime at `/opt/mediaserver`. See [[Backup]] for restoring from a previous backup.
+
 ## Quick Start
 
-1. Clone the repo:
+1. Clone the repo to the runtime directory:
    ```bash
-   git clone git@github.com:jlaszloe6/mediaserver.git
-   cd mediaserver
+   sudo -u mediaserver git clone git@github.com:jlaszloe6/mediaserver.git /opt/mediaserver
+   cd /opt/mediaserver
    ```
 
 2. Create a `.env` file:
    ```bash
    cp .env.example .env
    ```
-   Fill in `PLEX_TOKEN` (see [Finding your Plex token](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/)), DuckDNS credentials, and Trakt client IDs (if using Trakt — see [[Trakt Integration]]). The remaining API keys are auto-populated by the init script.
+   Fill in `PLEX_TOKEN` (see [Finding your Plex token](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/)), DuckDNS credentials, Trakt client IDs (if using Trakt — see [[Trakt Integration]]), and set `PUID`/`PGID` to the mediaserver user's UID/GID (`id mediaserver`). The remaining API keys are auto-populated by the init script.
 
 3. Start the stack:
    ```bash
-   docker compose up -d
+   sudo -u mediaserver docker compose up -d
    ```
 
 4. **Plex** (http://localhost:32400/web) — Sign in and add libraries (`/tv` and `/movies`). This must be done manually via the browser.
