@@ -81,7 +81,7 @@ This creates a dedicated `mediaserver` system user that owns the runtime at `/op
    - **Prowlarr** — Indexers (1337x, EZTV, YTS, TPB, LimeTorrents, Knaben), FlareSolverr proxy, Sonarr/Radarr application sync
    - **Sonarr** — Root folder `/data/media/tv`, Transmission download client, Plex notification
    - **Radarr** — Root folder `/data/media/movies`, Transmission download client, Plex notification
-   - **Transmission** — Seed ratio limit (2.0) and idle limit (30 min)
+   - **Transmission** — Seed ratio limit (2.0) and idle limit (30 min), speed limits from `TRANSMISSION_*` env vars (upload 50 KB/s by default, download unlimited)
    - **Tautulli** — Plex server connection
 
 6. Set up Trakt watchlist integration (interactive):

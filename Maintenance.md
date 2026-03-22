@@ -35,6 +35,23 @@ docker logs cron --tail 50
 docker exec cron ls /logs/
 ```
 
+## Transmission Speed Limits
+
+Speed limits are configured via `.env` and passed to Transmission at container start:
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `TRANSMISSION_DOWNLOAD_LIMIT_ENABLED` | `false` | Enable download speed limit |
+| `TRANSMISSION_DOWNLOAD_LIMIT` | `0` | Download limit in KB/s |
+| `TRANSMISSION_UPLOAD_LIMIT_ENABLED` | `true` | Enable upload speed limit |
+| `TRANSMISSION_UPLOAD_LIMIT` | `50` | Upload limit in KB/s |
+
+Upload is capped at 50 KB/s by default to protect bandwidth. Download is unlimited. After changing these values in `.env`, recreate the container:
+
+```bash
+docker compose up -d --force-recreate transmission
+```
+
 ## Transmission Orphan Cleanup
 
 When media is deleted from Sonarr/Radarr (by any cleanup flow), the torrent stays in Transmission because files persist via hardlinks. The `transmission-cleanup.sh` script detects these orphaned torrents and removes them — but **only after the seeding obligation is met**.
