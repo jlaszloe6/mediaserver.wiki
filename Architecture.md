@@ -1,101 +1,89 @@
-How the system works end-to-end — from a user adding something to their watchlist, to it appearing in Plex, to it being cleaned up after watching.
+How the system works end-to-end -- from a user requesting something in Seerr, to it appearing in Jellyfin, to it being cleaned up after watching.
 
 ## Media Lifecycle
 
 ```
- ┌──────────┐     ┌───────────────┐     ┌──────────┐     ┌──────────────┐
- │  Trakt   │────►│ Sonarr/Radarr │────►│Prowlarr  │────►│  Indexers     │
- │Watchlist │     │(import lists) │     │(search)  │     │(1337x,EZTV…) │
- └──────────┘     └───────┬───────┘     └──────────┘     └──────┬───────┘
-                          │                                      │
-       ┌──────┐           │                              ┌───────▼───────┐
-       │Seerr │───────────┘                              │ FlareSolverr  │
-       │(UI)  │  (requests)                              │(CF bypass)    │
-       └──────┘                                          └───────────────┘
-                          │
-                  ┌───────▼───────┐
-                  │ Transmission  │
-                  │ (download)    │
-                  └───────┬───────┘
-                          │
-               ┌──────────▼──────────┐
-               │   NFS Media Store   │
-               │  /tv  /movies       │
-               │  /guest-tv          │
-               │  /guest-movies      │
-               └──────────┬──────────┘
-                          │
-                  ┌───────▼───────┐
-                  │     Plex      │
-                  │ (15-min scan) │
-                  └───────────────┘
+                         ┌───────────────┐     ┌──────────┐     ┌──────────────┐
+              Seerr ────►│ Sonarr/Radarr │────►│Prowlarr  │────►│  Indexers     │
+              (UI)       │  (manages)    │     │(search)  │     │(EZTV,YTS...) │
+                         └───────┬───────┘     └──────────┘     └──────────────┘
+                                 │
+                         ┌───────▼───────┐
+                         │ Transmission  │
+                         │ (download)    │
+                         └───────┬───────┘
+                                 │
+                      ┌──────────▼──────────┐
+                      │   NFS Media Store   │
+                      │  /tv  /movies       │
+                      └──────────┬──────────┘
+                                 │
+                         ┌───────▼───────┐
+                         │   Jellyfin    │
+                         │ (libraries)   │
+                         └───────────────┘
 ```
-
-**Why 15-minute scans?** NFS doesn't support inotify, and the firewall blocks bridge containers from reaching Plex on the host network. Sonarr/Radarr can't notify Plex directly, so Plex polls its own library directories.
 
 ## Cleanup Flows
 
-Content leaves the system through three paths:
+Content leaves the system through two paths:
 
-**1. Watched cleanup (automatic, daily)**
-Tautulli tracks what's been watched → Prunarr removes content from Sonarr/Radarr that was watched 30+ days ago → transmission-cleanup.sh removes the orphaned torrent once seeding obligations are met.
+**1. Watched cleanup (automatic, daily at 3 AM)**
+`jellyfin-watched-cleanup.sh` queries the Jellyfin watched API for content watched 30+ days ago and deletes it from Sonarr/Radarr. `transmission-cleanup.sh` then removes the orphaned torrent once seeding obligations are met.
 
-**2. Trakt removal (user-initiated, hourly)**
-User removes item from Trakt watchlist → trakt-sync.sh detects the removal → Sonarr/Radarr unmonitor and delete files → import exclusion added (prevents re-import) → transmission-cleanup.sh handles the orphan.
+**2. Jellyfin UI deletion (user-initiated, every 30 min)**
+User deletes from Jellyfin. `jellyfin-cleanup.sh` detects the file is gone via state file diff. Triggers rescan in Sonarr/Radarr, confirms file missing, removes from Sonarr/Radarr, and adds import exclusion.
 
-**3. Plex UI deletion (user-initiated, every 30 min)**
-User deletes from Plex → plex-cleanup.sh detects the file is gone (state file diff) → triggers rescan in Sonarr/Radarr → confirms file missing → removes from Sonarr/Radarr → adds import exclusion.
-
-All three paths end with transmission-cleanup.sh, which respects seeding obligations — public trackers are removed immediately, private trackers (nCore) seed for 72 hours minimum.
+All cleanup paths end with `transmission-cleanup.sh`, which respects seeding obligations -- public trackers are removed immediately, private trackers (nCore) seed for 72 hours minimum.
 
 ## Control Plane
 
-The status page is the central dashboard. It doesn't orchestrate — it reads and displays.
+The status page is the central dashboard. It reads and displays but does not orchestrate.
 
 ```
 Status Page (Flask, port 8080)
-  ├── reads → Sonarr/Radarr API (library stats, history)
+  ├── reads → Sonarr API (library stats, history)
+  ├── reads → Radarr API (library stats, history)
   ├── reads → Transmission RPC (active downloads)
-  ├── reads → Plex API (identity/health)
-  ├── reads → Tautulli API (watch stats)
-  ├── reads → Prowlarr API (health)
-  ├── reads → Trakt sync log file
-  ├── writes → Sonarr-Guest/Radarr-Guest (import list creation during onboarding)
-  ├── writes → plex.tv API (guest library sharing)
-  └── writes → wg-easy API (VPN client creation/deletion)
+  ├── reads → Jellyfin API (identity/health)
+  └── reads → Prowlarr API (health)
 ```
 
-The cron container handles all automation — it runs the scheduled scripts that do the actual work (syncing, cleanup, quota enforcement, notifications).
-
-## Owner vs Guest Boundaries
-
-Owners and guests share Plex and Transmission, but have completely separate media pipelines:
-
-| | Owner | Guest |
-|---|---|---|
-| Sonarr | localhost:8989 | localhost:8990 (separate instance) |
-| Radarr | localhost:7878 | localhost:7879 (separate instance) |
-| Plex libraries | TV Shows, Movies | Guest TV, Guest Movies |
-| Prunarr | Separate cron schedule | Separate cron schedule |
-| Trakt lists | Per-user import lists | Per-guest import lists |
-| Storage quota | None | Shared `GUEST_QUOTA_GB` across all guests |
-| Download dirs | Default categories | `guest-sonarr`, `guest-radarr` |
-
-**Why separate instances?** Isolation. A guest can't see, modify, or accidentally delete the owner's library. Quota enforcement works by tracking torrent download directories — guest torrents go to guest-specific paths.
+The cron container handles all automation -- it runs the scheduled scripts that do the actual work (cleanup, notifications).
 
 ## Networking
 
-Two network modes, driven by a specific constraint:
+All services (except dnsmasq) run on a custom Docker bridge network named `mediaserver`:
 
-- **Host network** (12 services): Plex, Tautulli, Seerr, Caddy, dnsmasq, Uptime Kuma, Status Page, wg-easy, Prunarr, Prunarr-Guest, Cron
-- **Bridge network** (7 services): Sonarr, Radarr, Prowlarr, Transmission, FlareSolverr, Sonarr-Guest, Radarr-Guest
+- **Bridge network** (10 services): Jellyfin, Sonarr, Radarr, Prowlarr, Transmission, Seerr, Caddy, Cron, Status Page, DuckDNS
+- **Host network** (1 service): dnsmasq (must bind to `$SERVER_IP:53`)
 
-**Why so many on host?** A firewall rule blocks bridge-to-host traffic. Any container that needs to reach Plex (host network, port 32400) must be on the host network too. This cascades — Tautulli monitors Plex, Seerr talks to Plex, the status page reads from everything.
+Inter-container communication uses Docker service names (`sonarr`, `radarr`, `transmission`, `prowlarr`, `jellyfin`, `seerr`). Caddy reverse-proxies to service names on the bridge network, not localhost.
 
-Bridge services communicate with each other via Docker service names (`sonarr`, `radarr`, `transmission`, `prowlarr`, `flaresolverr`).
+**Published ports** (only three):
+| Port | Service | Exposure |
+|------|---------|----------|
+| 443/tcp | Caddy | WAN (HTTPS reverse proxy) |
+| 8096/tcp | Jellyfin | LAN only (direct access) |
+| 51413/tcp | Transmission | WAN (torrent peer connections) |
+
+No Docker socket is mounted in any container.
+
+## Storage
+
+Media files live on NFS (NAS). Docker depends on `remote-fs.target` via a systemd drop-in to ensure the mount is available before containers start.
+
+| Service | Host Path | Container Path |
+|---------|-----------|----------------|
+| Sonarr/Radarr | `$MEDIA_ROOT` | `/data` |
+| Transmission | `$MEDIA_ROOT/torrents` | `/downloads` |
+| Jellyfin | `$MEDIA_ROOT/media/tv` | `/tv` |
+| Jellyfin | `$MEDIA_ROOT/media/movies` | `/movies` |
+
+inotify does not work over NFS. Jellyfin uses periodic library scans as a fallback. Sonarr/Radarr trigger scans after imports via the Jellyfin API.
 
 ## Related pages
-- [Home](Home) — service list and quick overview
-- [Setup](Setup) — installation steps
-- [Maintenance](Maintenance) — cron jobs and cleanup details
-- [Guest System](Guest-System) — onboarding and isolation
+- [Home](Home) -- service list and quick overview
+- [Setup](Setup) -- installation steps
+- [Maintenance](Maintenance) -- cron jobs and cleanup details
+- [Security Model](Security-Model) -- network isolation and firewall

@@ -4,23 +4,25 @@ What to back up, what can be rebuilt, and how to restore.
 
 A daily backup runs at **2:30 AM** via `scripts/backup.sh` inside the cron container. Backups are stored on the NAS at `$BACKUP_DIR` (default: `$MEDIA_ROOT/backups`).
 
-### What's included
+### What is included
 
 | Item | Method |
 |------|--------|
-| All service configs (`./config/*`) | tar (Plex cache/metadata/logs excluded) |
+| All service configs (`./config/*`) | tar (Jellyfin cache/metadata/logs excluded) |
 | `.env` file | direct copy |
 | SSH deploy keys (`.ssh/`) | direct copy |
-| Sonarr, Radarr, Prowlarr, Tautulli SQLite DBs | `sqlite3 .backup` (fallback: file copy) |
-| Statuspage SQLite DB | `sqlite3 .backup` via cron container |
-| Uptime Kuma SQLite DB | file copy |
+| Sonarr, Radarr, Prowlarr SQLite DBs | `sqlite3 .backup` on mounted config volumes |
+| Jellyfin SQLite DB | `sqlite3 .backup` on mounted config volume |
+| Statuspage SQLite DB | `sqlite3 .backup` on mounted config volume |
 
-### What's NOT included
+SQLite snapshots are taken directly on the mounted config volumes -- no `docker exec` needed.
+
+### What is NOT included
 
 | Item | Why | Recovery |
 |------|-----|----------|
-| Media files (`$MEDIA_ROOT/media/`) | Managed by NAS | Re-download via Trakt watchlists |
-| Plex cache, metadata, logs | Large, regenerable | Plex rebuilds on library scan |
+| Media files (`$MEDIA_ROOT/media/`) | Managed by NAS | Re-download via Seerr requests |
+| Jellyfin cache, metadata, logs | Large, regenerable | Jellyfin rebuilds on library scan |
 | System configs (UFW, sysctl, PAM, fstab) | Outside Docker | `scripts/server-setup.sh` recreates them |
 | GitHub Actions runner registration | Requires fresh token | Re-register with `config.sh` |
 
@@ -63,22 +65,19 @@ The restore script:
 
 If the server is completely lost (disk failure, etc.):
 
-1. **Fresh Ubuntu install** → run `scripts/server-setup.sh` (from repo or manual)
+1. **Fresh Ubuntu 24.04 install** -> run `scripts/server-setup.sh` (from repo or manual)
 2. **Clone repo** to `/opt/mediaserver`
-3. **Mount NAS** → backup files are at `$MEDIA_ROOT/backups/`
+3. **Mount NAS** -> backup files are at `$MEDIA_ROOT/backups/`
 4. **Run restore**: `./scripts/restore.sh`
-5. **Claim Plex** → browser sign-in at `http://localhost:32400/web` (cannot be automated)
-6. **Seerr wizard** → `http://localhost:5055` (connect to Plex, Sonarr, Radarr)
-7. **Trakt re-auth** → `./scripts/init-setup.sh --trakt` (interactive device-code flow)
-8. **Re-register GitHub Actions runner** (new token from GitHub)
+5. **Jellyfin setup** -> browser at `http://localhost:8096` (if DB was lost, re-run setup wizard)
+6. **Seerr wizard** -> `http://localhost:5055` (connect to Sonarr, Radarr)
+7. **Re-register GitHub Actions runner** (new token from GitHub)
 
 ## Post-Restore Checklist
 
-- [ ] All services healthy (`docker ps` or status page)
-- [ ] Plex libraries visible and playing
-- [ ] Sonarr/Radarr import lists present
-- [ ] Guest accounts still active (status page → Guests)
-- [ ] VPN clients can connect
+- [ ] All 11 containers healthy (`docker ps` or status page)
+- [ ] Jellyfin libraries visible and playing
+- [ ] Seerr connected to Sonarr and Radarr
 - [ ] Cron jobs running (`docker logs cron --tail 20`)
 - [ ] Reboot test passes (`./scripts/reboot-test.sh`)
 
@@ -91,9 +90,9 @@ After any reboot, verify recovery with:
 ./scripts/reboot-test.sh --wait 0     # skip wait (services already up)
 ```
 
-Checks: NFS mount, Docker, all 19 containers, service endpoints, SQLite databases, cron jobs, TLS certs, DNS, backups.
+Checks: NFS mount, Docker, all 11 containers, service endpoints, SQLite databases, cron jobs, TLS certs, DNS, backups.
 
 ## Related pages
-- [Setup](Setup) — initial installation and server provisioning
-- [Maintenance](Maintenance) — cron jobs and automated cleanup
-- [Architecture](Architecture) — system overview
+- [Setup](Setup) -- initial installation and server provisioning
+- [Maintenance](Maintenance) -- cron jobs and automated cleanup
+- [Architecture](Architecture) -- system overview

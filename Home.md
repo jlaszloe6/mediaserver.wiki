@@ -1,28 +1,20 @@
-A self-hosted media server stack using Docker Compose (19 containers). Add movies and TV shows to your Trakt watchlist, and they'll automatically download and appear in Plex. Watched content is cleaned up after 30 days. Guests can self-onboard at `/onboard`.
+A self-hosted media server stack using Docker Compose (11 containers). Browse and request movies and TV shows through Seerr, and they automatically download and appear in Jellyfin. Watched content is cleaned up after 30 days.
 
 ## Services
 
 | Service | Port | Description |
 |---------|------|-------------|
-| [Plex](https://plex.tv) | 32400 | Media server and player |
-| [Seerr](https://github.com/seerr-team/seerr) | 5055 | Request management UI (browse & request media) |
+| [Jellyfin](https://jellyfin.org) | 8096 | Media server and player (LAN only, remote via Caddy) |
+| [Seerr](https://github.com/seerr-team/seerr) | 5055 | Request management UI (browse and request media) |
 | [Sonarr](https://sonarr.tv) | 8989 | TV show management and automation |
 | [Radarr](https://radarr.video) | 7878 | Movie management and automation |
 | [Prowlarr](https://prowlarr.com) | 9696 | Indexer manager (syncs to Sonarr/Radarr) |
 | [Transmission](https://transmissionbt.com) | 9091 | BitTorrent download client |
-| [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr) | 8191 | Cloudflare bypass proxy for indexers |
-| [Tautulli](https://tautulli.com) | 8181 | Plex monitoring and watch history tracking |
-| [Prunarr](https://github.com/haijeploeg/Prunarr) | - | Automated cleanup of watched media |
-| [Caddy](https://caddyserver.com) | 80/443 | Reverse proxy with automatic HTTPS |
+| [Caddy](https://caddyserver.com) | 443 | Reverse proxy with automatic HTTPS |
 | [DuckDNS](https://www.duckdns.org) | - | Dynamic DNS updater |
-| [Uptime Kuma](https://github.com/louislam/uptime-kuma) | 3001 | Service monitoring and email alerts |
-| Status Page | 8080 | Dashboard with magic link auth (library stats, downloads, activity, guest view) |
-| [wg-easy](https://github.com/wg-easy/wg-easy) | 51820/51821 | WireGuard VPN server with web UI |
-| Sonarr-Guest | 8990 | TV show management (guest pipeline) |
-| Radarr-Guest | 7879 | Movie management (guest pipeline) |
-| Prunarr-Guest | - | Watched media cleanup (guest pipeline) |
-| Cron | - | Alpine container running all scheduled scripts and cron jobs |
-| dnsmasq | 53 | LAN DNS override for DuckDNS domains (solves hairpin NAT) |
+| [dnsmasq](https://thekelleys.org.uk/dnsmasq/) | 53 | LAN DNS override for DuckDNS domains (solves hairpin NAT) |
+| Cron | - | Alpine container running all scheduled scripts |
+| Status Page | 8080 | Owner dashboard with magic link auth (library stats, downloads, activity) |
 
 ## Architecture
 
@@ -31,36 +23,35 @@ A self-hosted media server stack using Docker Compose (19 containers). Add movie
                          │           DOWNLOAD FLOW             │
                          └─────────────────────────────────────┘
 
-Trakt Watchlist ◄─► Sonarr/Radarr ──► Prowlarr ──► Indexers
-                      ▲    │                          │
-              Seerr ──┘    ▼                          ▼
-            (requests) Transmission ◄──────── Torrent Search
-                            │
-                            ▼
-                       Plex Libraries
+              Seerr ──► Sonarr/Radarr ──► Prowlarr ──► Indexers
+            (requests)       │
+                             ▼
+                       Transmission
+                             │
+                             ▼
+                       Jellyfin Libraries
 
                          ┌─────────────────────────────────────┐
                          │           CLEANUP FLOWS             │
                          └─────────────────────────────────────┘
 
-Watched 30+ days ago ──► Tautulli ──► Prunarr ──► delete from Sonarr/Radarr
-Remove from Trakt   ──► trakt-sync.sh ──────────► delete from Sonarr/Radarr
-Delete from Plex    ──► plex-cleanup.sh ─────────► delete from Sonarr/Radarr
-Orphaned torrents   ──► transmission-cleanup.sh ─► remove from Transmission
+Watched 30+ days ago ──► jellyfin-watched-cleanup.sh ──► delete from Sonarr/Radarr
+Delete from Jellyfin ─► jellyfin-cleanup.sh ────────────► delete from Sonarr/Radarr
+Orphaned torrents   ──► transmission-cleanup.sh ────────► remove from Transmission
 ```
 
 ## Pages
 
-- [[User Guide]] - **Start here** — how to request and watch media
+- [[User Guide]] - **Start here** -- how to request and watch media
 - [[User Journey]] - What happens behind the scenes for every action
+- [[Architecture]] - System overview, media lifecycle, networking, storage
 - [[Requirements]] - Hardware, software, and network requirements
 - [[Setup]] - Initial setup guide
-- [[Trakt Integration]] - Watchlist automation (admin)
+- [[Remote Access]] - DuckDNS + Caddy HTTPS reverse proxy + dnsmasq
+- [[Security Model]] - Network isolation, firewall, TLS, authentication
+- [[Backup]] - Automated daily backups, restore, disaster recovery
+- [[Maintenance]] - Cron container and cleanup scripts
 - [[Notifications]] - Email notification setup
 - [[Language Preferences]] - Quality, subtitle, and language scoring (1080p preferred, English SRT subs, dual-audio)
-- [[Remote Access]] - DuckDNS + Caddy HTTPS reverse proxy
-- [[VPN]] - WireGuard split-tunnel VPN for Plex apps and full LAN access
-- [[Monitoring]] - Uptime Kuma service monitoring and alerts
-- [[Guest System]] - Self-service guest onboarding, separate pipeline, shared quota
-- [[Status Page]] - Dashboard with service health, library stats, activity, and guest view
-- [[Maintenance]] - Cron container and cleanup scripts
+- [[Status Page]] - Owner dashboard with service health, library stats, and activity
+- [[Troubleshooting]] - Symptom-based troubleshooting guide
