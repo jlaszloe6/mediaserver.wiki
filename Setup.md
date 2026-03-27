@@ -91,7 +91,7 @@ The init script is idempotent -- you can re-run it safely. Use `--dry-run` to pr
 
 ## Networking
 
-All services (except dnsmasq) run on a custom Docker bridge network named `mediaserver`. Inter-container communication uses Docker service names (e.g., `sonarr:8989`, `transmission:9091`).
+All 10 services run on a custom Docker bridge network named `mediaserver`. Inter-container communication uses Docker service names (e.g., `sonarr:8989`, `transmission:9091`). There are no host-networked containers.
 
 Only three ports are published to the host: Caddy 443 (HTTPS), Jellyfin 8096 (LAN), and Transmission 51413 (peers).
 

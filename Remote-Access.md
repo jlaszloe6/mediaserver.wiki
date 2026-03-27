@@ -118,15 +118,9 @@ docker logs caddy
 
 From a phone on mobile data, open your Jellyfin and Seerr DuckDNS URLs.
 
-## LAN Access (Same Domain)
+## LAN Access
 
-A **dnsmasq** container resolves the DuckDNS domains to the server's LAN IP automatically, solving the hairpin NAT problem. Point your devices' DNS to the server IP (`$SERVER_IP`) -- either per-device or via your router's DHCP DNS setting.
-
-If dnsmasq is not used, alternatives:
-
-1. **Router DNS override** -- point the domains to your server's LAN IP
-2. **Hairpin NAT** -- if your router supports it
-3. **`/etc/hosts`** -- add entries on each local device
+LAN clients access Jellyfin directly via `http://$SERVER_IP:8096`. No DNS override is needed -- Jellyfin is published on the host at port 8096. Remote access uses the DuckDNS domain through Caddy.
 
 ## Android TV and Mobile Apps
 

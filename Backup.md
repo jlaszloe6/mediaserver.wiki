@@ -75,7 +75,7 @@ If the server is completely lost (disk failure, etc.):
 
 ## Post-Restore Checklist
 
-- [ ] All 11 containers healthy (`docker ps` or status page)
+- [ ] All 10 containers healthy (`docker ps` or status page)
 - [ ] Jellyfin libraries visible and playing
 - [ ] Seerr connected to Sonarr and Radarr
 - [ ] Cron jobs running (`docker logs cron --tail 20`)
@@ -90,7 +90,7 @@ After any reboot, verify recovery with:
 ./scripts/reboot-test.sh --wait 0     # skip wait (services already up)
 ```
 
-Checks: NFS mount, Docker, all 11 containers, service endpoints, SQLite databases, cron jobs, TLS certs, DNS, backups.
+Checks: NFS mount, Docker, all 10 containers, service endpoints, SQLite databases, cron jobs, TLS certs, backups.
 
 ## Related pages
 - [Setup](Setup) -- initial installation and server provisioning

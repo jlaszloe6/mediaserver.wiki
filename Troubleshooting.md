@@ -51,21 +51,7 @@ Organized by symptom. For each issue: what you see, likely cause, where to look,
 | Library counts wrong | Sonarr/Radarr API timeout | Refresh page -- uses parallel fetch with 3s timeout |
 | "0 movies, 0 series" | API keys invalid | Verify `SONARR_API_KEY`, `RADARR_API_KEY` in `.env` |
 
-## DNS / Remote Access Issues
-
-**Symptom:** Cannot reach services from LAN using DuckDNS domain.
-
-| Check | Command | What to look for |
-|-------|---------|-----------------|
-| dnsmasq running | `nslookup $CADDY_DOMAIN_JELLYFIN $SERVER_IP` | Should resolve to `$SERVER_IP` |
-| Client DNS | Device network settings | Must use `$SERVER_IP` as DNS server |
-| DuckDNS updating | `docker logs duckdns` | Should show successful updates |
-| Caddy running | `docker logs caddy` | Should show TLS certificate obtained |
-
-**Common causes:**
-- Client not using dnsmasq as DNS -> configure router to advertise `$SERVER_IP` as DNS
-- Hairpin NAT -> dnsmasq solves this by resolving DuckDNS domains to LAN IP
-- Caddy TLS renewal failed -> check `docker logs caddy` for ACME errors
+## Remote Access Issues
 
 **Symptom:** Cannot reach services remotely (from outside LAN).
 
@@ -121,4 +107,4 @@ ssh -L 8989:localhost:8989 -L 7878:localhost:7878 user@server
 ## Related pages
 - [Setup](Setup) -- initial installation and configuration
 - [Maintenance](Maintenance) -- cron jobs and cleanup details
-- [Remote Access](Remote-Access) -- Caddy, DuckDNS, and DNS
+- [Remote Access](Remote-Access) -- Caddy and DuckDNS

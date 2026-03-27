@@ -53,10 +53,7 @@ The cron container handles all automation -- it runs the scheduled scripts that 
 
 ## Networking
 
-All services (except dnsmasq) run on a custom Docker bridge network named `mediaserver`:
-
-- **Bridge network** (10 services): Jellyfin, Sonarr, Radarr, Prowlarr, Transmission, Seerr, Caddy, Cron, Status Page, DuckDNS
-- **Host network** (1 service): dnsmasq (must bind to `$SERVER_IP:53`)
+All 10 services run on a custom Docker bridge network named `mediaserver`: Jellyfin, Sonarr, Radarr, Prowlarr, Transmission, Seerr, Caddy, Cron, Status Page, DuckDNS. There are no host-networked containers.
 
 Inter-container communication uses Docker service names (`sonarr`, `radarr`, `transmission`, `prowlarr`, `jellyfin`, `seerr`). Caddy reverse-proxies to service names on the bridge network, not localhost.
 

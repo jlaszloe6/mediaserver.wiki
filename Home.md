@@ -1,4 +1,4 @@
-A self-hosted media server stack using Docker Compose (11 containers). Browse and request movies and TV shows through Seerr, and they automatically download and appear in Jellyfin. Watched content is cleaned up after 30 days.
+A self-hosted media server stack using Docker Compose (10 containers). Browse and request movies and TV shows through Seerr, and they automatically download and appear in Jellyfin. Watched content is cleaned up after 30 days.
 
 ## Services
 
@@ -12,7 +12,6 @@ A self-hosted media server stack using Docker Compose (11 containers). Browse an
 | [Transmission](https://transmissionbt.com) | 9091 | BitTorrent download client |
 | [Caddy](https://caddyserver.com) | 443 | Reverse proxy with automatic HTTPS |
 | [DuckDNS](https://www.duckdns.org) | - | Dynamic DNS updater |
-| [dnsmasq](https://thekelleys.org.uk/dnsmasq/) | 53 | LAN DNS override for DuckDNS domains (solves hairpin NAT) |
 | Cron | - | Alpine container running all scheduled scripts |
 | Status Page | 8080 | Owner dashboard with magic link auth (library stats, downloads, activity) |
 
@@ -47,7 +46,7 @@ Orphaned torrents   ──► transmission-cleanup.sh ────────�
 - [[Architecture]] - System overview, media lifecycle, networking, storage
 - [[Requirements]] - Hardware, software, and network requirements
 - [[Setup]] - Initial setup guide
-- [[Remote Access]] - DuckDNS + Caddy HTTPS reverse proxy + dnsmasq
+- [[Remote Access]] - DuckDNS + Caddy HTTPS reverse proxy
 - [[Security Model]] - Network isolation, firewall, TLS, authentication
 - [[Backup]] - Automated daily backups, restore, disaster recovery
 - [[Maintenance]] - Cron container and cleanup scripts

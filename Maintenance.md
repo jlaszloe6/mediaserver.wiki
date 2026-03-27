@@ -101,7 +101,7 @@ Everything starts automatically on reboot:
 | Storage mount (`$MEDIA_ROOT`) | `/etc/fstab` with `auto,_netdev` (NFS) |
 | Docker service | `systemctl enable docker` |
 | NFS dependency | systemd drop-in waits for `remote-fs.target` |
-| All 11 containers (including cron) | `restart: unless-stopped` in compose |
+| All 10 containers (including cron) | `restart: unless-stopped` in compose |
 | GitHub Actions runner | `systemctl enable` (runs as `mediaserver` user) |
 
 Verify everything recovered with `./scripts/reboot-test.sh` (checks NFS, containers, endpoints, DBs, cron, TLS, backups).
@@ -119,7 +119,7 @@ docker exec cron /scripts/jellyfin-watched-cleanup.sh --dry-run
 
 ## Healthchecks
 
-The following services have Docker healthchecks: Jellyfin, Transmission, Sonarr, Radarr, Prowlarr, Seerr, Status Page, and dnsmasq. Check their status with:
+The following services have Docker healthchecks: Jellyfin, Transmission, Sonarr, Radarr, Prowlarr, Seerr, and Status Page. Check their status with:
 
 ```bash
 docker ps --format 'table {{.Names}}\t{{.Status}}'

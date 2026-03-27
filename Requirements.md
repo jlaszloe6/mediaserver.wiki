@@ -8,7 +8,7 @@
 | **Media Storage** | Separate drive or NAS | NAS with redundancy |
 
 ### CPU Notes
-- The stack idles at ~3% CPU usage across all 11 services
+- The stack idles at ~3% CPU usage across all 10 services
 - Jellyfin **direct play** (no transcoding) needs very little CPU
 - Jellyfin supports **native hardware transcoding** without a paid pass (unlike Plex)
 - Each 1080p software transcode uses roughly one full core
@@ -19,7 +19,7 @@
 
 ### RAM Breakdown
 
-Typical idle memory usage (11 containers):
+Typical idle memory usage (10 containers):
 
 | Service | RAM |
 |---------|-----|
@@ -33,7 +33,6 @@ Typical idle memory usage (11 containers):
 | DuckDNS | ~13 MB |
 | Cron | ~5 MB |
 | Status Page | ~30 MB |
-| dnsmasq | ~5 MB |
 | **Total** | **~1.0 GB idle** |
 
 Under load (transcoding, large library, active downloads), expect 1.5-2.7 GB total. With 4 GB RAM, the OS and services will fit but leave little headroom. 8 GB gives comfortable margin.
@@ -64,7 +63,6 @@ Under load (transcoding, large library, active downloads), expect 1.5-2.7 GB tot
 | 443 | TCP | Caddy HTTPS (Jellyfin, Seerr, Status Page) | WAN |
 | 8096 | TCP | Jellyfin | LAN only |
 | 51413 | TCP | Transmission peer port | WAN (improves torrent speeds) |
-| 53 | TCP/UDP | dnsmasq | LAN only |
 
 Admin UIs (Sonarr, Radarr, Prowlarr, Transmission) are only accessible within the Docker bridge network. Use SSH tunneling to access them from the host.
 

@@ -28,7 +28,7 @@ Three services are reachable from the internet, all behind Caddy reverse proxy o
 
 ## Network Isolation
 
-All services run on a custom Docker bridge network (`mediaserver`), with dnsmasq as the only host-network container.
+All 10 services run on a custom Docker bridge network (`mediaserver`). There are no host-networked containers.
 
 **No Docker socket is mounted anywhere.** The cron container runs cleanup scripts via HTTP API calls to Sonarr/Radarr/Transmission, not via `docker exec`. This eliminates root-equivalent access from containers.
 
@@ -39,7 +39,6 @@ All services run on a custom Docker bridge network (`mediaserver`), with dnsmasq
 | 443/tcp | Caddy | WAN (HTTPS) |
 | 8096/tcp | Jellyfin | LAN only |
 | 51413/tcp | Transmission | WAN (torrent peers) |
-| 53 | dnsmasq | LAN only |
 
 ## Firewall (UFW)
 
@@ -47,7 +46,6 @@ All services run on a custom Docker bridge network (`mediaserver`), with dnsmasq
 sudo ufw default deny incoming
 sudo ufw allow 443/tcp comment 'Caddy HTTPS'
 sudo ufw allow from $LAN_SUBNET to any port 22 comment 'SSH from LAN'
-sudo ufw allow from $LAN_SUBNET to any port 53 comment 'DNS from LAN'
 sudo ufw deny all
 ```
 
@@ -115,5 +113,5 @@ Scripts load secrets via `source .env` (not grep+cut). Docker services receive t
 
 ## Related pages
 - [Status Page](Status-Page) -- authentication and dashboard details
-- [Remote Access](Remote-Access) -- Caddy, DuckDNS, and DNS override
+- [Remote Access](Remote-Access) -- Caddy and DuckDNS
 - [Maintenance](Maintenance) -- cron jobs and automated scripts
