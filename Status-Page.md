@@ -15,7 +15,7 @@ The status page uses **magic link** authentication:
 2. Check your inbox for a login link (valid for 15 minutes, single-use)
 3. Click the link -- you are logged in for 30 days
 
-Only emails in the `STATUSPAGE_ALLOWED_EMAILS` allowlist can log in. Login attempts are rate-limited.
+Emails in the `STATUSPAGE_ALLOWED_EMAILS` allowlist and DB-managed guests can log in. Login attempts are rate-limited.
 
 ## Dashboard Sections
 
@@ -34,6 +34,14 @@ Reverse-chronological timeline of Sonarr and Radarr history events with readable
 ### Since Last Login
 Diff of what was added or removed from the library since the last time you logged in. Per-user snapshot history.
 
+### Guest Management (admin only)
+The admin sees two additional sections at the bottom of the dashboard:
+
+- **Invite Guest**: enter an email to create a Jellyfin account (restricted to guest libraries), import into Seerr (with override rule for guest root folders), and send a welcome email with credentials and user guide
+- **Guest List**: table of invited guests with email, Jellyfin username, invite date, and a remove button
+
+Guest removal revokes status page access. The Jellyfin account remains (can be deleted manually from Jellyfin admin).
+
 ### Send Guide Button
 The header contains a **Send Guide** button that emails the logged-in user a Quick Actions guide covering:
 - How to add/remove movies and TV shows (Seerr requests, Jellyfin deletion)
@@ -49,7 +57,7 @@ The dashboard includes a custom favicon for easy identification in browser tabs.
 
 - **Flask + SQLite** single-container app on the `mediaserver` bridge network
 - **Modular structure**: `app.py` (init) -> `config.py`, `db.py`, `auth.py`, `services/*`, `routes/*`
-- **Blueprints**: `auth_bp` (login/logout), `dashboard_bp` (main view)
+- **Blueprints**: `auth_bp` (login/logout), `dashboard_bp` (main view), `guests_bp` (invite/remove)
 - All API calls happen in parallel with timeouts
 - Library snapshots are saved per user on each login
 - Session cookies: Secure, HttpOnly, SameSite=Lax
@@ -65,7 +73,10 @@ The dashboard includes a custom favicon for easy identification in browser tabs.
 |----------|-------------|
 | `STATUSPAGE_SECRET_KEY` | Flask session secret (generate with `python3 -c "import secrets; print(secrets.token_hex(32))"`) |
 | `STATUSPAGE_ALLOWED_EMAILS` | Comma-separated list of allowed email addresses |
+| `ADMIN_EMAIL` | Admin email for guest management (defaults to first `ALLOWED_EMAILS` entry) |
 | `SERVER_NAME` | Display name used in emails and UI (default "Media Server") |
+| `JELLYFIN_API_KEY` | Jellyfin API key (for guest user creation) |
+| `SEERR_API_KEY` | Seerr API key (from `config/overseerr/settings.json` -> `main.apiKey`) |
 | `SONARR_API_KEY` | Sonarr API key |
 | `RADARR_API_KEY` | Radarr API key |
 | `PROWLARR_API_KEY` | Prowlarr API key |
@@ -91,6 +102,8 @@ statuspage:
     - ALLOWED_EMAILS=${STATUSPAGE_ALLOWED_EMAILS}
     - BASE_URL=${STATUSPAGE_BASE_URL}
     - SERVER_NAME=${SERVER_NAME:-Media Server}
+    - JELLYFIN_API_KEY=${JELLYFIN_API_KEY}
+    - SEERR_API_KEY=${SEERR_API_KEY}
     - SONARR_API_KEY=${SONARR_API_KEY}
     - RADARR_API_KEY=${RADARR_API_KEY}
     - PROWLARR_API_KEY=${PROWLARR_API_KEY}
@@ -111,7 +124,7 @@ The status page communicates with Sonarr, Radarr, Prowlarr, Transmission, and Je
 
 ## Data Storage
 
-SQLite database persisted at `./config/statuspage/`. Stores user sessions, single-use login tokens, and per-user library snapshots.
+SQLite database persisted at `./config/statuspage/`. Stores user sessions, single-use login tokens, per-user library snapshots, and guest records.
 
 ## Related pages
 - [Architecture](Architecture) -- system overview and control plane

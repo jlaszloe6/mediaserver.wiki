@@ -9,7 +9,7 @@ This guide is for anyone with access to the media server. No technical knowledge
 
 ## Getting Started
 
-You need a **Jellyfin** account (created by the admin) and access to **Seerr** for requesting media.
+You need a **Jellyfin** account (created by the admin via the status page invite). Your Jellyfin credentials also work for **Seerr** (media requests).
 
 ## Adding Movies and TV Shows
 
@@ -21,7 +21,7 @@ Seerr is the main way to add media. It is a visual interface for browsing, disco
 
 **How to use Seerr:**
 
-1. Sign in with your Seerr account
+1. Sign in with your Jellyfin credentials
 2. Browse trending, popular, or upcoming movies and shows
 3. Search for something specific
 4. Click **Request** on anything you want

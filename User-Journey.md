@@ -12,7 +12,7 @@ Step-by-step walkthrough of what happens behind the scenes for every user action
 | 4 | Prowlarr queries indexers (EZTV, YTS, TPB, etc.) and returns results | Seconds | Prowlarr -> Indexers |
 | 5 | Radarr picks the best release and sends it to Transmission | Automatic | Radarr -> Transmission |
 | 6 | Transmission downloads the torrent | Minutes to hours | Transmission |
-| 7 | Radarr detects the completed download and imports it into `/data/media/movies/` | Automatic | Radarr |
+| 7 | Radarr detects the completed download and imports it into `/data/media/movies/` (or `/data/media/movies-guests/` for guest requests) | Automatic | Radarr |
 | 8 | Radarr notifies Jellyfin to scan the library | Automatic | Radarr -> Jellyfin |
 | 9 | "Inception" appears in Jellyfin, ready to watch | **Total: ~1-2 hours** | Jellyfin |
 | 10 | Seerr shows the request status as "Available" | Automatic | Seerr |
@@ -30,7 +30,7 @@ Step-by-step walkthrough of what happens behind the scenes for every user action
 | 4 | Prowlarr queries indexers and returns results | Seconds | Prowlarr -> Indexers |
 | 5 | Sonarr picks releases and sends them to Transmission | Automatic | Sonarr -> Transmission |
 | 6 | Transmission downloads the torrents | Minutes to hours | Transmission |
-| 7 | Sonarr imports completed episodes into `/data/media/tv/` | Automatic | Sonarr |
+| 7 | Sonarr imports completed episodes into `/data/media/tv/` (or `/data/media/tv-guests/` for guest requests) | Automatic | Sonarr |
 | 8 | Sonarr notifies Jellyfin to scan the library | Automatic | Sonarr -> Jellyfin |
 | 9 | "Severance" appears in Jellyfin | **Total: ~1-2 hours** | Jellyfin |
 | 10 | Seerr shows the request status as "Available" | Automatic | Seerr |

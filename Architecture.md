@@ -16,6 +16,8 @@ How the system works end-to-end -- from a user requesting something in Seerr, to
                       ┌──────────▼──────────┐
                       │   NFS Media Store   │
                       │  /tv  /movies       │
+                      │  /tv-guests         │
+                      │  /movies-guests     │
                       └──────────┬──────────┘
                                  │
                          ┌───────▼───────┐
@@ -76,6 +78,8 @@ Media files live on NFS (NAS). Docker depends on `remote-fs.target` via a system
 | Transmission | `$MEDIA_ROOT/torrents` | `/downloads` |
 | Jellyfin | `$MEDIA_ROOT/media/tv` | `/tv` |
 | Jellyfin | `$MEDIA_ROOT/media/movies` | `/movies` |
+| Jellyfin | `$MEDIA_ROOT/media/tv-guests` | `/tv-guests` |
+| Jellyfin | `$MEDIA_ROOT/media/movies-guests` | `/movies-guests` |
 
 inotify does not work over NFS. Jellyfin uses periodic library scans as a fallback. Sonarr/Radarr trigger scans after imports via the Jellyfin API.
 

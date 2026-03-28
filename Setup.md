@@ -33,11 +33,14 @@ See [[Requirements]] for detailed specs. Minimum:
   $MEDIA_ROOT/
   ├── media/
   │   ├── tv/
-  │   └── movies/
+  │   ├── movies/
+  │   ├── tv-guests/
+  │   └── movies-guests/
   ├── torrents/
   │   └── complete/
   └── watch/
   ```
+  The `tv-guests/` and `movies-guests/` directories are for guest library isolation (created by `init-setup.sh`).
 
 ## Server Provisioning
 
@@ -68,7 +71,7 @@ This creates a dedicated `mediaserver` system user that owns the runtime at `/op
    sudo -u mediaserver docker compose up -d
    ```
 
-4. **Jellyfin** (http://localhost:8096) -- Complete the setup wizard: create an admin account, add libraries (`/tv` for TV Shows and `/movies` for Movies), configure language and metadata settings. This must be done manually via the browser.
+4. **Jellyfin** (http://localhost:8096) -- Complete the setup wizard: create an admin account, add libraries (`/tv` for TV Shows and `/movies` for Movies), configure language and metadata settings. This must be done manually via the browser. Guest libraries (Guest Movies, Guest TV Shows) are created automatically by `init-setup.sh`.
 
 5. Run the automated setup script:
    ```bash
@@ -77,11 +80,13 @@ This creates a dedicated `mediaserver` system user that owns the runtime at `/op
    This configures:
    - **Quality profiles** -- Custom formats (Hungarian+Original +150, English SRT Subs +100, Hungarian Only -50, 4K -200) and "HD-1080p Max" profile
    - **Prowlarr** -- Indexers (EZTV, YTS, TPB, LimeTorrents, Knaben), Sonarr/Radarr application sync
-   - **Sonarr** -- Root folder `/data/media/tv`, Transmission download client, Jellyfin notification
-   - **Radarr** -- Root folder `/data/media/movies`, Transmission download client, Jellyfin notification
+   - **Sonarr** -- Root folders `/data/media/tv` + `/data/media/tv-guests`, Transmission download client, Jellyfin notification
+   - **Radarr** -- Root folders `/data/media/movies` + `/data/media/movies-guests`, Transmission download client, Jellyfin notification
    - **Transmission** -- Seed ratio limit (2.0) and idle limit (30 min), speed limits from `TRANSMISSION_*` env vars (upload 50 KB/s by default, download unlimited)
+   - **Jellyfin** -- Guest libraries (Guest Movies, Guest TV Shows) with media paths
+   - **Seerr** -- Enables sync on all Radarr/Sonarr server configs
 
-6. **Seerr** (http://localhost:5055) -- Complete the first-run setup wizard. Seerr uses local auth (not Jellyfin auth). Connect Sonarr and Radarr using their API keys and bridge network service names (`http://sonarr:8989`, `http://radarr:7878`). This must be done manually.
+6. **Seerr** (http://localhost:5055) -- Complete the first-run setup wizard. Connect Jellyfin as the media server and Sonarr/Radarr using their API keys and bridge network service names (`http://sonarr:8989`, `http://radarr:7878`). Copy the Seerr API key from `config/overseerr/settings.json` -> `main.apiKey` into `.env` as `SEERR_API_KEY`. This must be done manually.
 
 7. The cron container starts automatically with the stack (`restart: unless-stopped`). It runs all scheduled scripts -- no host crontab needed. See [[Maintenance]] for details.
 
@@ -105,3 +110,5 @@ Admin UIs (Sonarr, Radarr, Prowlarr, Transmission) are not exposed outside the D
 | Transmission | `$MEDIA_ROOT/torrents` | `/downloads` |
 | Jellyfin | `$MEDIA_ROOT/media/tv` | `/tv` |
 | Jellyfin | `$MEDIA_ROOT/media/movies` | `/movies` |
+| Jellyfin | `$MEDIA_ROOT/media/tv-guests` | `/tv-guests` |
+| Jellyfin | `$MEDIA_ROOT/media/movies-guests` | `/movies-guests` |

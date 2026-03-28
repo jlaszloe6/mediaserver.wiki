@@ -2,9 +2,10 @@ The security model for this system. Honest about what is hardened and what assum
 
 ## Trust Model
 
-This is a **homelab system for a single owner on a trusted network**. There are no guest users.
+This is a **homelab system for a single owner on a trusted network**, with optional guest access.
 
-- **Owner**: full trust -- admin access to all services and the status page
+- **Owner (admin)**: full trust -- admin access to all services and the status page
+- **Guests**: invited by admin, isolated to guest Jellyfin libraries (Guest Movies, Guest TV Shows), can request via Seerr (routed to guest root folders)
 - **Internet**: untrusted -- all external access goes through Caddy with GeoIP filtering and TLS
 
 ## Internet Exposure
@@ -59,7 +60,8 @@ fail2ban is enabled to protect SSH against brute-force attacks. X11Forwarding is
 
 ### Status Page
 - **Magic link**: email -> 15-minute token (SHA-256 hashed in DB, single-use) -> 30-day session
-- **Access control**: `ALLOWED_EMAILS` allowlist (owner only)
+- **Access control**: `ALLOWED_EMAILS` allowlist + DB-managed guests (admin can invite/remove from dashboard)
+- **Admin**: first `ALLOWED_EMAILS` entry or explicit `ADMIN_EMAIL` env var -- only admin sees invite/guest management UI
 - **CSRF**: per-session token on all POST forms
 - **Turnstile**: Cloudflare captcha on login form (optional, degrades gracefully if not configured)
 - **Rate limiting**: 3 attempts per 10 minutes per email (in-memory, resets on restart)
@@ -67,11 +69,12 @@ fail2ban is enabled to protect SSH against brute-force attacks. X11Forwarding is
 
 ### Jellyfin
 - Local account auth (configured during setup wizard)
+- Guest users auto-created via API with `EnableAllFolders=false`, restricted to guest libraries
 - No external auth provider needed
 
 ### Seerr
-- Local auth (not Jellyfin auth)
-- Configured during first-run wizard
+- Jellyfin auth (sign in with Jellyfin credentials)
+- Guest users auto-imported and routed to guest root folders via override rules
 
 ### Other Services
 - Sonarr, Radarr, Prowlarr: API key auth (keys in `.env`, never exposed to internet)
@@ -94,7 +97,7 @@ All secrets live in `.env` (gitignored, never committed, permissions `640`):
 
 | Category | Variables |
 |----------|-----------|
-| API keys | `SONARR_API_KEY`, `RADARR_API_KEY`, `PROWLARR_API_KEY` |
+| API keys | `SONARR_API_KEY`, `RADARR_API_KEY`, `PROWLARR_API_KEY`, `JELLYFIN_API_KEY`, `SEERR_API_KEY` |
 | SMTP | `SMTP_SERVER`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` |
 | Turnstile | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` |
 | DNS | `DUCKDNS_TOKEN`, `MAXMIND_ACCOUNT_ID`, `MAXMIND_LICENSE_KEY` |
