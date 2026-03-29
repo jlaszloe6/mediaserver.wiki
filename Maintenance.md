@@ -6,6 +6,8 @@ All scheduled scripts and cron jobs run inside the `cron` Docker container (Alpi
 |----------|---------|-------------|
 | `*/30 * * * *` | `jellyfin-cleanup.sh` | Detect items deleted from Jellyfin and remove from Sonarr/Radarr |
 | `*/30 * * * *` | `queue-cleanup.sh` | Auto-fix stuck imports, reject suspicious files, email alerts |
+| `*/30 * * * *` | `pipeline-monitor.sh` | Pipeline health checks with email alerts |
+| `* * * * *` | `jellyfin-scan.sh` | Trigger Jellyfin library scan (covers manual additions) |
 | `30 2 * * *` | `backup.sh` | Config backup to NAS |
 | `0 3 * * *` | `jellyfin-watched-cleanup.sh` | Delete movies and series watched 30+ days ago |
 | `0 2 * * 0` | `geodb-update.sh` | Weekly GeoIP database refresh + Caddy reload |
@@ -44,6 +46,24 @@ Runs at the end of `jellyfin-cleanup.sh`. Cross-references torrent hashes agains
 
 ### backup.sh
 Runs daily at 2:30 AM. Creates a compressed backup of all service configs and SQLite databases to the NAS. See [[Backup]] for details.
+
+### jellyfin-scan.sh
+Runs every minute. Triggers a Jellyfin library scan via the API. This is a lightweight call -- Jellyfin skips if nothing changed. Compensates for inotify not working over NFS, ensuring manually added media appears within 60 seconds.
+
+### pipeline-monitor.sh
+Runs every 30 minutes. Checks the health of the entire media pipeline and emails the admin if issues are found:
+
+- **Prowlarr indexers disabled** -- detects when indexers (nCore, etc.) are auto-disabled due to failures
+- **Stuck queue items** -- downloads at 0% for 2+ hours in Sonarr/Radarr
+- **NFS mount health** -- checks media directories are accessible and responsive
+- **Transmission connectivity** -- verifies the download client is reachable
+- **Jellyfin library empty** -- detects potential NFS mount issues
+
+Uses a state file hash to deduplicate alerts -- same issues won't trigger repeated emails. State clears automatically when all checks pass.
+
+```bash
+docker exec cron /scripts/pipeline-monitor.sh   # manual run
+```
 
 ### geodb-update.sh
 Runs weekly on Sunday at 2 AM. Downloads the latest MaxMind GeoLite2-Country database and reloads Caddy to pick up the new data.

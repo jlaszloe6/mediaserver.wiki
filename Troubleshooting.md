@@ -13,7 +13,9 @@ Organized by symptom. For each issue: what you see, likely cause, where to look,
 
 **Common causes:**
 - API key rotated -> update `.env` and `docker compose up -d --force-recreate`
-- Prowlarr indexers disabled -> re-enable in Prowlarr UI
+- Prowlarr indexers disabled -> re-enable in Prowlarr UI. The `pipeline-monitor.sh` script emails you when this happens.
+- Prowlarr DNS failures -> Prowlarr has explicit DNS servers (1.1.1.1, 8.8.8.8) configured to avoid Docker's intermittent internal DNS relay issues
+- Title mismatch -> non-English shows may have different names on trackers vs TVDB. Add alternate titles in Sonarr/Radarr series settings.
 - Seerr lost connection to Sonarr/Radarr -> re-configure in Seerr settings
 
 ## Media Not Appearing in Jellyfin
@@ -28,8 +30,8 @@ Organized by symptom. For each issue: what you see, likely cause, where to look,
 | Jellyfin notification | Sonarr/Radarr -> Settings -> Connect | Jellyfin connection should be configured |
 
 **Common causes:**
-- NFS unmounted -> remount and verify Docker sees it: `docker exec jellyfin ls /tv`
-- Jellyfin scan has not run yet -> trigger manual scan in Jellyfin dashboard (Administration -> Scheduled Tasks)
+- NFS unmounted -> remount and verify Docker sees it: `docker exec jellyfin ls /tv`. The `pipeline-monitor.sh` script alerts on NFS issues.
+- Jellyfin scan has not run yet -> scans now run every minute via `jellyfin-scan.sh`, and Sonarr/Radarr trigger scans on import. If still missing, trigger manual scan in Jellyfin dashboard.
 - File permissions -> check PUID/PGID match the mediaserver user
 
 ## Status Page Issues

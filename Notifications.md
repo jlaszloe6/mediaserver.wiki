@@ -51,11 +51,18 @@ Each user who requests media through Seerr gets notified about their own request
 - Poster images embedded in emails
 - Users must have an email address set in their profile
 
+### Sonarr / Radarr → Jellyfin (library scan)
+
+Sonarr and Radarr have a Jellyfin notification configured that triggers a library scan on import, upgrade, rename, and file deletion. This ensures new content appears in Jellyfin immediately after download -- no waiting for a scheduled scan.
+
+As a fallback, `jellyfin-scan.sh` runs every minute via cron to catch manually added files.
+
 ### Shell Scripts (cron)
 
 | Script | Schedule | Recipient | Event |
 |--------|----------|-----------|-------|
 | `queue-cleanup.sh` | Every 30 min | Owner (`SMTP_TO`) | Suspicious files, stuck imports, stalled downloads |
+| `pipeline-monitor.sh` | Every 30 min | Admin | Prowlarr indexers disabled, stuck downloads, NFS issues, Jellyfin empty |
 
 ## One-Time Maintenance
 

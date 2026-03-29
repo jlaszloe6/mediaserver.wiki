@@ -81,7 +81,10 @@ Media files live on NFS (NAS). Docker depends on `remote-fs.target` via a system
 | Jellyfin | `$MEDIA_ROOT/media/tv-guests` | `/tv-guests` |
 | Jellyfin | `$MEDIA_ROOT/media/movies-guests` | `/movies-guests` |
 
-inotify does not work over NFS. Jellyfin uses periodic library scans as a fallback. Sonarr/Radarr trigger scans after imports via the Jellyfin API.
+inotify does not work over NFS. Two mechanisms ensure Jellyfin stays up to date:
+
+1. **Import-triggered scan** -- Sonarr/Radarr notify Jellyfin via the built-in Emby/Jellyfin notification on import, upgrade, rename, and file deletion. Content appears immediately.
+2. **Periodic scan** -- `jellyfin-scan.sh` runs every minute via cron as a fallback for manually added files outside the Sonarr/Radarr pipeline.
 
 ## Related pages
 - [Home](Home) -- service list and quick overview
