@@ -9,7 +9,9 @@ You need a few free accounts and some credentials before setup.
 | [DuckDNS](https://www.duckdns.org) | Required | Token + 3 subdomains |
 | [MaxMind](https://www.maxmind.com/en/geolite2/signup) | Required | Account ID + license key (GeoIP filtering) |
 | [Brevo](https://www.brevo.com) | Optional | SMTP credentials (email notifications) |
-| [Cloudflare](https://dash.cloudflare.com) | Optional | Turnstile site key + secret (captcha for status page login) |
+| [Cloudflare](https://dash.cloudflare.com) | Required for production* | Turnstile site key + secret (captcha for status page login) |
+
+\* The status page fails closed without it: if `TURNSTILE_SECRET_KEY` isn't set, login is refused rather than silently skipping the captcha. Only skip this account if you explicitly set `REQUIRE_TURNSTILE=false` (e.g. local dev) -- see [Security Model](Security-Model).
 
 ### Brevo SMTP (for email notifications)
 
