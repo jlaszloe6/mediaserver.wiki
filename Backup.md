@@ -17,6 +17,9 @@ A daily backup runs at **2:30 AM** via `scripts/backup.sh` inside the cron conta
 
 SQLite snapshots are taken directly on the mounted config volumes -- no `docker exec` needed.
 
+> [!WARNING]
+> **Store `BACKUP_ENCRYPTION_KEY` somewhere off-server too -- a password manager, a printed copy, anything outside this machine and this NAS.** The backup archive is encrypted with this key (see [[Security Model]]), but the *only* copy of the key lives in `.env`, which is itself copied into every backup. If the server is lost entirely (disk failure, fire, theft) and you don't have the key anywhere else, the NAS backup still exists but there is no way to decrypt it -- `restore.sh` reads `BACKUP_ENCRYPTION_KEY` from a *local* `.env` that, in that scenario, doesn't exist yet. Losing the server and the key together turns "we have backups" into "we have an encrypted file we can never open."
+
 ### What is NOT included
 
 | Item | Why | Recovery |
@@ -68,6 +71,7 @@ If the server is completely lost (disk failure, etc.):
 1. **Fresh Ubuntu 24.04 install** -> run `scripts/server-setup.sh` (from repo or manual)
 2. **Clone repo** to `/opt/mediaserver`
 3. **Mount NAS** -> backup files are at `$MEDIA_ROOT/backups/`
+3a. **Create a minimal `.env` with just `BACKUP_ENCRYPTION_KEY`** set to your off-server copy of the key (see the warning above) -- a fresh clone only has `.env.example`, and `restore.sh` needs this value *before* it can decrypt the backup that contains the real `.env`.
 4. **Run restore**: `./scripts/restore.sh`
 5. **Jellyfin setup** -> browser at `http://localhost:8096` (if DB was lost, re-run setup wizard)
 6. **Seerr wizard** -> `http://localhost:5055` (connect to Sonarr, Radarr)

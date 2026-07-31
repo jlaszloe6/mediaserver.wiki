@@ -68,35 +68,38 @@ This creates a dedicated `mediaserver` system user that owns the runtime at `/op
    ```bash
    cp .env.example .env
    ```
-   Fill in DuckDNS credentials, MaxMind account details, and set `PUID`/`PGID` to the mediaserver user's UID/GID (`id mediaserver`). The remaining API keys are auto-populated by the init script.
+   Fill in DuckDNS credentials, MaxMind account details, and set `PUID`/`PGID` to the mediaserver user's UID/GID (`id mediaserver`).
+
+   > [!NOTE]
+   > **Only Prowlarr, Sonarr, and Radarr API keys are auto-populated** -- `init-setup.sh` reads them directly out of each service's own `config.xml` on first boot. Every other key (`JELLYFIN_API_KEY`, `SEERR_API_KEY`, plus Bazarr/Lidarr/Audiobookshelf if you use them) has no equivalent auto-extraction and must be created and copied into `.env` by hand, at the points called out below.
 
 3. Start the stack:
    ```bash
    sudo -u mediaserver docker compose up -d
    ```
 
-4. **Jellyfin** (http://localhost:8096) -- Complete the setup wizard: create an admin account, add libraries (`/tv` for TV Shows and `/movies` for Movies), configure language and metadata settings. This must be done manually via the browser. Guest libraries (Guest Movies, Guest TV Shows) are created automatically by `init-setup.sh`.
+4. **Jellyfin** (http://localhost:8096) -- Complete the setup wizard: create an admin account, add libraries (`/tv` for TV Shows and `/movies` for Movies), configure language and metadata settings. This must be done manually via the browser. Then go to **Dashboard -> API Keys -> +** to create a key, and copy it into `.env` as `JELLYFIN_API_KEY` -- `init-setup.sh` needs this in the next step to create the guest libraries (Guest Movies, Guest TV Shows).
 
-5. Run the automated setup script:
+5. **Seerr** (http://localhost:5055) -- Complete the first-run setup wizard *before* running `init-setup.sh`, so the sync step below has a configured instance to talk to. Connect Jellyfin as the media server and Sonarr/Radarr using their API keys and bridge network service names (`http://sonarr:8989`, `http://radarr:7878`). Copy the Seerr API key from `config/overseerr/settings.json` -> `main.apiKey` into `.env` as `SEERR_API_KEY`.
+
+6. Run the automated setup script:
    ```bash
-   ./scripts/init-setup.sh
+   docker exec cron /scripts/init-setup.sh
    ```
-   This configures:
+   It calls other containers by Docker service name (`sonarr:8989`, etc.), so it must run inside a container already on the `mediaserver` bridge network -- it will not resolve those hostnames if run directly on the host. This configures:
    - **Quality profiles** -- Custom formats (Hungarian+Original +150, English SRT Subs +100, Hungarian Only -50, 4K -200) and "HD-1080p Max" profile
    - **Prowlarr** -- Indexers (EZTV, YTS, TPB, LimeTorrents, Knaben), Sonarr/Radarr application sync
    - **Sonarr** -- Root folders `/data/media/tv` + `/data/media/tv-guests`, Transmission download client, Jellyfin notification
    - **Radarr** -- Root folders `/data/media/movies` + `/data/media/movies-guests`, Transmission download client, Jellyfin notification
    - **Transmission** -- Seed ratio limit (2.0) and idle limit (30 min), speed limits from `TRANSMISSION_*` env vars (upload 50 KB/s by default, download unlimited)
-   - **Jellyfin** -- Guest libraries (Guest Movies, Guest TV Shows) with media paths
-   - **Seerr** -- Enables sync on all Radarr/Sonarr server configs
-
-6. **Seerr** (http://localhost:5055) -- Complete the first-run setup wizard. Connect Jellyfin as the media server and Sonarr/Radarr using their API keys and bridge network service names (`http://sonarr:8989`, `http://radarr:7878`). Copy the Seerr API key from `config/overseerr/settings.json` -> `main.apiKey` into `.env` as `SEERR_API_KEY`. This must be done manually.
+   - **Jellyfin** -- Guest libraries (Guest Movies, Guest TV Shows) with media paths (requires `JELLYFIN_API_KEY` from step 4 -- skipped with a warning if it's not set yet)
+   - **Seerr** -- Enables sync on all Radarr/Sonarr server configs (requires the Seerr instance from step 5 to already exist)
 
 7. The cron container starts automatically with the stack (`restart: unless-stopped`). It runs all scheduled scripts -- no host crontab needed. See [[Maintenance]] for details.
 
 8. **Status Page** -- Configure `STATUSPAGE_SECRET_KEY` and `STATUSPAGE_ALLOWED_EMAILS` in `.env`. See [[Status Page]].
 
-The init script is idempotent -- you can re-run it safely. Use `--dry-run` to preview changes without applying them.
+The init script is idempotent -- you can re-run it safely (e.g. after filling in a key you skipped). Use `--dry-run` to preview changes without applying them.
 
 ## Music, Audiobooks & Ebooks Setup
 
