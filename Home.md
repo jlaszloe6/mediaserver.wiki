@@ -1,4 +1,4 @@
-A self-hosted media server stack using Docker Compose (10 containers). Browse and request movies and TV shows through Seerr, and they automatically download and appear in Jellyfin. Watched content is cleaned up after 30 days.
+A self-hosted media server stack using Docker Compose (15 containers). Browse and request movies and TV shows through Seerr, and they automatically download and appear in Jellyfin. Music, audiobooks, and ebooks follow their own, lighter-weight pipelines. Watched content is cleaned up after 30 days.
 
 ## Services
 
@@ -8,11 +8,16 @@ A self-hosted media server stack using Docker Compose (10 containers). Browse an
 | [Seerr](https://github.com/seerr-team/seerr) | 5055 | Request management UI (browse and request media) |
 | [Sonarr](https://sonarr.tv) | 8989 | TV show management and automation |
 | [Radarr](https://radarr.video) | 7878 | Movie management and automation |
-| [Prowlarr](https://prowlarr.com) | 9696 | Indexer manager (syncs to Sonarr/Radarr) |
+| [Bazarr](https://www.bazarr.media) | 6767 | Subtitle automation for Sonarr/Radarr (LAN only) |
+| [Prowlarr](https://prowlarr.com) | 9696 | Indexer manager (syncs to Sonarr/Radarr/Lidarr) |
 | [Transmission](https://transmissionbt.com) | 9091 | BitTorrent download client |
+| [Lidarr](https://lidarr.audio) | 8686 | Music acquisition and management (LAN only) |
+| [Navidrome](https://www.navidrome.org) | 4533 | Music server (Subsonic/OpenSubsonic API), remote via Caddy |
+| [Audiobookshelf](https://www.audiobookshelf.org) | 13378 | Audiobook and ebook server, remote via Caddy |
 | [Caddy](https://caddyserver.com) | 443 | Reverse proxy with automatic HTTPS |
 | [DuckDNS](https://www.duckdns.org) | - | Dynamic DNS updater |
-| Cron | - | Alpine container running all scheduled scripts |
+| Cron | - | Alpine container running most scheduled scripts |
+| Ebook Pipeline | - | Debian + Calibre container: automated torrent-drop-to-Audiobookshelf ebook pipeline, on its own crontab |
 | Status Page | 8080 | Owner dashboard with magic link auth (library stats, downloads, activity) |
 
 ## Architecture

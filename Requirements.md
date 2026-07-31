@@ -8,7 +8,7 @@
 | **Media Storage** | Separate drive or NAS | NAS with redundancy |
 
 ### CPU Notes
-- The stack idles at ~3% CPU usage across all 10 services
+- The stack idles at ~3% CPU usage across all 15 services
 - Jellyfin **direct play** (no transcoding) needs very little CPU
 - Jellyfin supports **native hardware transcoding** without a paid pass (unlike Plex)
 - Each 1080p software transcode uses roughly one full core
@@ -19,21 +19,26 @@
 
 ### RAM Breakdown
 
-Typical idle memory usage (10 containers):
+Typical idle memory usage (15 containers):
 
 | Service | RAM |
 |---------|-----|
 | Seerr | ~220 MB |
+| Bazarr | ~225 MB |
+| Lidarr | ~175 MB |
 | Prowlarr | ~180 MB |
 | Sonarr | ~170 MB |
 | Radarr | ~170 MB |
 | Jellyfin | ~120 MB (idle, grows with library size) |
-| Caddy | ~15 MB |
+| Audiobookshelf | ~70 MB |
+| Navidrome | ~35 MB |
 | Transmission | ~25 MB |
+| Status Page | ~30 MB |
+| Caddy | ~15 MB |
 | DuckDNS | ~13 MB |
 | Cron | ~5 MB |
-| Status Page | ~30 MB |
-| **Total** | **~1.0 GB idle** |
+| Ebook Pipeline | ~5 MB (idle; spikes during Calibre conversions) |
+| **Total** | **~1.4 GB idle** |
 
 Under load (transcoding, large library, active downloads), expect 1.5-2.7 GB total. With 4 GB RAM, the OS and services will fit but leave little headroom. 8 GB gives comfortable margin.
 

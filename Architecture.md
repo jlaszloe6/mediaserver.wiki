@@ -38,6 +38,21 @@ User deletes from Jellyfin. `jellyfin-cleanup.sh` detects the file is gone via s
 
 All cleanup paths end with `transmission-cleanup.sh`, which respects seeding obligations -- public trackers are removed immediately, private trackers (nCore) seed for 72 hours minimum.
 
+## Music, Audiobooks & Ebooks
+
+Separate, lighter-weight pipelines from the movie/TV flow above:
+
+```
+Music:      Lidarr ──► Prowlarr ──► Indexers ──► Transmission ──► /media/music ──► Navidrome ──► app
+Audiobooks: Transmission (manual grab) ──► audiobook-import.sh ──► /media/audiobooks ──► Audiobookshelf ──► app
+Ebooks:     drop .torrent in /watch-ebooks ──► ebook-pipeline (RPC add) ──► Transmission ──► ebook-pipeline (convert+organize) ──► /media/ebooks ──► Audiobookshelf ──► app / Kindle
+```
+
+- **Music** works like the movie/TV flow: Lidarr manages acquisition automatically.
+- **Audiobooks** have no Sonarr/Radarr-equivalent acquisition app (Readarr is discontinued) -- grabbed manually into Transmission, then `audiobook-import.sh` copies the result into `/media/audiobooks` and triggers an Audiobookshelf scan. Copies rather than moves, so tracker seeding requirements are unaffected.
+- **Ebooks** are fully automated despite also having no acquisition app: drop a `.torrent` into `$MEDIA_ROOT/watch-ebooks` and the dedicated `ebook-pipeline` container (separate from the main `cron` container -- it needs Calibre, which needs glibc, a poor fit for the Alpine cron image) adds it to Transmission over the RPC API, waits for completion, converts to epub with Calibre if needed, and imports it into Audiobookshelf's Ebooks library. Uses RPC rather than Transmission's native watch-dir specifically because `$MEDIA_ROOT/watch` is *already* Transmission's own native watch-dir for general downloads -- a second folder was needed to avoid the two mechanisms racing each other.
+- epub is the standard format for the Ebooks library: Audiobookshelf only tracks reading progress for epub, and it's the safest format for Amazon's Send-to-Kindle.
+
 ## Control Plane
 
 The status page is the central dashboard. It reads and displays but does not orchestrate.
@@ -55,7 +70,7 @@ The cron container handles all automation -- it runs the scheduled scripts that 
 
 ## Networking
 
-All 10 services run on a custom Docker bridge network named `mediaserver`: Jellyfin, Sonarr, Radarr, Prowlarr, Transmission, Seerr, Caddy, Cron, Status Page, DuckDNS. There are no host-networked containers.
+All 15 services run on a custom Docker bridge network named `mediaserver`: Jellyfin, Sonarr, Radarr, Bazarr, Prowlarr, Transmission, Lidarr, Navidrome, Audiobookshelf, Seerr, Caddy, Cron, Ebook Pipeline, Status Page, DuckDNS. There are no host-networked containers.
 
 Inter-container communication uses Docker service names (`sonarr`, `radarr`, `transmission`, `prowlarr`, `jellyfin`, `seerr`). Caddy reverse-proxies to service names on the bridge network, not localhost.
 
@@ -80,6 +95,10 @@ Media files live on NFS (NAS). Docker depends on `remote-fs.target` via a system
 | Jellyfin | `$MEDIA_ROOT/media/movies` | `/movies` |
 | Jellyfin | `$MEDIA_ROOT/media/tv-guests` | `/tv-guests` |
 | Jellyfin | `$MEDIA_ROOT/media/movies-guests` | `/movies-guests` |
+| Navidrome | `$MEDIA_ROOT/media/music` | `/music` |
+| Audiobookshelf | `$MEDIA_ROOT/media/audiobooks` | `/audiobooks` |
+| Audiobookshelf | `$MEDIA_ROOT/media/ebooks` | `/ebooks` |
+| Ebook Pipeline | `$MEDIA_ROOT` (whole root) | `/mnt/mediaserver` (needs `/watch-ebooks`, `/torrents/complete/ebooks-incoming`, and `/media/ebooks`) |
 
 inotify does not work over NFS. Two mechanisms ensure Jellyfin stays up to date:
 

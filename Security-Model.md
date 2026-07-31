@@ -34,7 +34,9 @@ Five services are reachable from the internet, all behind Caddy reverse proxy on
 
 All services run on a custom Docker bridge network (`mediaserver`). There are no host-networked containers.
 
-**No Docker socket is mounted anywhere.** The cron container runs cleanup scripts via HTTP API calls to Sonarr/Radarr/Transmission, not via `docker exec`. This eliminates root-equivalent access from containers.
+**No Docker socket is mounted anywhere.** The cron and ebook-pipeline containers do everything via HTTP API calls (Sonarr/Radarr/Transmission/Audiobookshelf) rather than `docker exec` or spinning up sibling containers -- this is also why ebook-pipeline bakes Calibre directly into its own image instead of spinning up a throwaway conversion container per download.
+
+**Cron jobs run as non-root.** Both the `cron` and `ebook-pipeline` daemons still start as root (both busybox crond and Debian cron need that to switch users per job), but the actual scripts they run execute as a dedicated non-root user (`cronjob` / `ebookjob`, matching `PUID`/`PGID`) -- not root. This matters most for `ebook-pipeline`, which parses untrusted downloaded file content through Calibre.
 
 **Published ports** are minimal:
 

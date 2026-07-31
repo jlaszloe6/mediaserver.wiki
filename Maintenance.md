@@ -11,8 +11,11 @@ All scheduled scripts and cron jobs run inside the `cron` Docker container (Alpi
 | `30 2 * * *` | `backup.sh` | Config backup to NAS |
 | `0 3 * * *` | `jellyfin-watched-cleanup.sh` | Delete movies and series watched 30+ days ago |
 | `0 2 * * 0` | `geodb-update.sh` | Weekly GeoIP database refresh + Caddy reload |
+| `0 4 * * *` | `log-rotate.sh` | Cap `/var/log/cron/*.log` files at 10MB (also runs in the Ebook Pipeline container's own crontab) |
 
 > `transmission-cleanup.sh` is not a standalone cron entry -- it runs automatically at the end of `jellyfin-cleanup.sh`.
+>
+> The Ebook Pipeline container has its **own**, separate crontab -- see [[Architecture]] and the Ebook Pipeline section below.
 
 ### Starting the Cron Container
 
@@ -68,6 +71,28 @@ docker exec cron /scripts/pipeline-monitor.sh   # manual run
 ### geodb-update.sh
 Runs weekly on Sunday at 2 AM. Downloads the latest MaxMind GeoLite2-Country database and reloads Caddy to pick up the new data.
 
+### log-rotate.sh
+Runs daily at 4 AM, in both the `cron` container and the Ebook Pipeline container (separate crontabs, separate log volumes). Truncates any `/var/log/cron/*.log` file **in place** once it exceeds 10MB, keeping the most recent 1MB. In-place truncation (not delete/rename) matters specifically for `cron.log`: busybox crond opens it once at container start and keeps that file descriptor open for the container's whole lifetime, writing in append mode -- truncating the existing inode is safe, but deleting or renaming it would silently lose all future log output.
+
+## Ebook Pipeline
+
+Fully automated: drop a `.torrent` file into `$MEDIA_ROOT/watch-ebooks` (**not** `$MEDIA_ROOT/watch` -- that's Transmission's own native watch-dir, already used for general downloads), and the Ebook Pipeline container adds it to Transmission over the RPC API, waits for it to finish, converts it to epub with Calibre, imports it into Audiobookshelf's Ebooks library, and emails a report.
+
+Runs in its own container with its own crontab, separate from the `cron` container above -- it needs Calibre (`ebook-convert`/`ebook-meta`), which requires glibc and is a poor fit for the Alpine-based `cron` image. There's no Docker socket mounted anywhere in this stack either, so conversion can't be delegated to a throwaway container spun up on demand -- Calibre is baked into the Ebook Pipeline image itself.
+
+Both the daemon and job-execution model differ from `cron`'s in one respect worth knowing if you're debugging it: jobs run as a dedicated non-root `ebookjob` user (the container parses untrusted downloaded file content through Calibre), while the `cron` daemon process itself still runs as root -- it needs that to switch to `ebookjob` per job.
+
+Metadata (title/author) is read from the ebook file itself via Calibre's `ebook-meta`, not parsed from the filename -- filenames from torrents are inconsistent and unreliable for this. Falls back to a cleaned filename + "Unknown Author" (flagged for manual review in the report email) if metadata extraction comes up empty.
+
+Idempotency: `$MEDIA_ROOT/torrents/complete/ebooks-incoming/.imported.log` tracks already-processed torrent hashes. Downloads are copied (not moved) into `media/ebooks` once finished, same H&R-preserving reasoning as `audiobook-import.sh` -- `transmission-cleanup.sh` still cleans up the original torrent correctly afterward via its generic filesystem-hardlink fallback check, once the 72h nCore seeding window elapses.
+
+Sends one report email per run, only when something actually happened (torrent added, book imported, or an error) -- never on a quiet no-op tick.
+
+```bash
+docker exec ebook-pipeline /scripts/ebook-pipeline.sh --dry-run   # manual run
+docker logs ebook-pipeline --tail 50
+```
+
 ## Transmission Speed Limits
 
 Speed limits are configured via `.env` and passed to Transmission at container start:
@@ -121,7 +146,7 @@ Everything starts automatically on reboot:
 | Storage mount (`$MEDIA_ROOT`) | `/etc/fstab` with `auto,_netdev` (NFS) |
 | Docker service | `systemctl enable docker` |
 | NFS dependency | systemd drop-in waits for `remote-fs.target` |
-| All 10 containers (including cron) | `restart: unless-stopped` in compose |
+| All 15 containers (including cron and ebook-pipeline) | `restart: unless-stopped` in compose |
 | GitHub Actions runner | `systemctl enable` (runs as `mediaserver` user) |
 
 Verify everything recovered with `./scripts/reboot-test.sh` (checks NFS, containers, endpoints, DBs, cron, TLS, backups).

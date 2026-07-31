@@ -35,12 +35,16 @@ See [[Requirements]] for detailed specs. Minimum:
   │   ├── tv/
   │   ├── movies/
   │   ├── tv-guests/
-  │   └── movies-guests/
+  │   ├── movies-guests/
+  │   ├── music/
+  │   ├── audiobooks/
+  │   └── ebooks/
   ├── torrents/
   │   └── complete/
-  └── watch/
+  ├── watch/
+  └── watch-ebooks/
   ```
-  The `tv-guests/` and `movies-guests/` directories are for guest library isolation (created by `init-setup.sh`).
+  The `tv-guests/` and `movies-guests/` directories are for guest library isolation (created by `init-setup.sh`). `watch/` is Transmission's own native watch-dir for general downloads; `watch-ebooks/` is a separate folder specifically for the automated ebook pipeline (see [[Architecture]]) -- the two must stay separate or they race each other.
 
 ## Server Provisioning
 
@@ -94,9 +98,20 @@ This creates a dedicated `mediaserver` system user that owns the runtime at `/op
 
 The init script is idempotent -- you can re-run it safely. Use `--dry-run` to preview changes without applying them.
 
+## Music, Audiobooks & Ebooks Setup
+
+These are separate, lighter-weight pipelines from the movie/TV/init-setup.sh flow above -- see [[Architecture]] for the full flow diagrams.
+
+1. `mkdir -p config/navidrome config/audiobookshelf/{config,metadata} && chown -R "$PUID:$PGID" config/navidrome config/audiobookshelf` -- **required**. Unlike the linuxserver images in this stack, Navidrome and Audiobookshelf run directly as the configured UID/GID with no ownership-fixing entrypoint; left to Docker's auto-create, these folders come up `root:root` and both containers crash-loop.
+2. **Lidarr** (`:8686`) -- add `/data/media/music` as a root folder, wire up Transmission + Prowlarr the same way as Sonarr/Radarr.
+3. **Navidrome** (`:4533`) -- auto-scans on startup, no manual setup needed beyond the folder ownership above.
+4. **Audiobookshelf** (`:13378`) -- add an `/audiobooks` library and a separate `/ebooks` library (keep them separate: a single shared library gets double-scanned into duplicate items if you ever add a second folder pointing inside the first). Create an **active** API key (Settings -> Users -> API Keys -- the API defaults new keys to inactive) for `audiobook-import.sh` and `ebook-pipeline.sh`; the same key works for both.
+5. Audiobooks have no Sonarr/Radarr-equivalent acquisition app (Readarr is discontinued) -- grab manually into Transmission, then run `./scripts/audiobook-import.sh`.
+6. Ebooks are fully automated -- just drop a `.torrent` file into `$MEDIA_ROOT/watch-ebooks`. No manual acquisition step needed.
+
 ## Networking
 
-All 10 services run on a custom Docker bridge network named `mediaserver`. Inter-container communication uses Docker service names (e.g., `sonarr:8989`, `transmission:9091`). There are no host-networked containers.
+All 15 services run on a custom Docker bridge network named `mediaserver`. Inter-container communication uses Docker service names (e.g., `sonarr:8989`, `transmission:9091`). There are no host-networked containers.
 
 Only three ports are published to the host: Caddy 443 (HTTPS), Jellyfin 8096 (LAN), and Transmission 51413 (peers).
 
@@ -112,3 +127,6 @@ Admin UIs (Sonarr, Radarr, Prowlarr, Transmission) are not exposed outside the D
 | Jellyfin | `$MEDIA_ROOT/media/movies` | `/movies` |
 | Jellyfin | `$MEDIA_ROOT/media/tv-guests` | `/tv-guests` |
 | Jellyfin | `$MEDIA_ROOT/media/movies-guests` | `/movies-guests` |
+| Navidrome | `$MEDIA_ROOT/media/music` | `/music` |
+| Audiobookshelf | `$MEDIA_ROOT/media/audiobooks`, `$MEDIA_ROOT/media/ebooks` | `/audiobooks`, `/ebooks` |
+| Ebook Pipeline | `$MEDIA_ROOT` (whole root) | `/mnt/mediaserver` |
