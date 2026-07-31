@@ -102,7 +102,7 @@ Media files live on NFS (NAS). Docker depends on `remote-fs.target` via a system
 | Navidrome | `$MEDIA_ROOT/media/music` | `/music` |
 | Audiobookshelf | `$MEDIA_ROOT/media/audiobooks` | `/audiobooks` |
 | Audiobookshelf | `$MEDIA_ROOT/media/ebooks` | `/ebooks` |
-| Ebook Pipeline | `$MEDIA_ROOT` (whole root) | `/mnt/mediaserver` (needs `/watch-ebooks`, `/torrents/complete/ebooks-incoming`, and `/media/ebooks`) |
+| Ebook Pipeline | `$MEDIA_ROOT/watch-ebooks`, `$MEDIA_ROOT/torrents/complete/ebooks-incoming`, `$MEDIA_ROOT/media/ebooks` | `/mnt/mediaserver/watch-ebooks`, `/mnt/mediaserver/torrents/complete/ebooks-incoming`, `/mnt/mediaserver/media/ebooks` |
 
 inotify does not work over NFS. Two mechanisms ensure Jellyfin stays up to date:
 
