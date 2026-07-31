@@ -30,7 +30,7 @@ The cron container starts automatically with the rest of the stack (`restart: un
 ```bash
 docker logs cron --tail 50
 # Or inspect the cron-logs volume directly
-docker exec cron ls /logs/
+docker exec cron ls /var/log/cron/
 ```
 
 ## Script Descriptions
@@ -153,18 +153,23 @@ Verify everything recovered with `./scripts/reboot-test.sh` (checks NFS, contain
 
 ## Dry-Run Mode
 
-All scripts support `--dry-run` to preview what would happen without making changes:
+Most scripts that modify state support `--dry-run` to preview what would happen without making changes:
 
 ```bash
 docker exec cron /scripts/jellyfin-cleanup.sh --dry-run
 docker exec cron /scripts/queue-cleanup.sh --dry-run
 docker exec cron /scripts/transmission-cleanup.sh --dry-run
 docker exec cron /scripts/jellyfin-watched-cleanup.sh --dry-run
+docker exec cron /scripts/backup.sh --dry-run
+docker exec cron /scripts/init-setup.sh --dry-run
+docker exec ebook-pipeline /scripts/ebook-pipeline.sh --dry-run
 ```
+
+`jellyfin-scan.sh`, `pipeline-monitor.sh`, `geodb-update.sh`, and `log-rotate.sh` don't have a `--dry-run` mode -- they're read-only or low-risk/idempotent by nature (a scan trigger, a health check, a DB download, truncating already-oversized logs), so there's little to preview.
 
 ## Healthchecks
 
-The following services have Docker healthchecks: Jellyfin, Transmission, Sonarr, Radarr, Prowlarr, Seerr, and Status Page. Check their status with:
+The following services have Docker healthchecks: Jellyfin, Transmission, Sonarr, Radarr, Prowlarr, Bazarr, Lidarr, Navidrome, Audiobookshelf, Seerr, Caddy, and Status Page. `cron` and `ebook-pipeline` have no Docker healthcheck defined -- check they're running instead. Check status with:
 
 ```bash
 docker ps --format 'table {{.Names}}\t{{.Status}}'

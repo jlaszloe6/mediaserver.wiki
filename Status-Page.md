@@ -5,7 +5,9 @@ A lightweight owner dashboard showing the real-time state of all media server se
 | URL | Purpose |
 |-----|---------|
 | `https://$CADDY_DOMAIN_STATUS` | Remote access (HTTPS via Caddy) |
-| `http://localhost:8080` | Local access (within Docker network) |
+| `http://statuspage:8080` | Internal access from another container on the `mediaserver` bridge network |
+
+The statuspage container publishes no port to the host -- there's no `http://localhost:8080` or `http://<server-ip>:8080` reachable from outside the Docker network. All access goes through Caddy.
 
 ## Authentication
 
@@ -73,9 +75,10 @@ The dashboard includes a custom favicon for easy identification in browser tabs.
 |----------|-------------|
 | `STATUSPAGE_SECRET_KEY` | Flask session secret (generate with `python3 -c "import secrets; print(secrets.token_hex(32))"`) |
 | `STATUSPAGE_ALLOWED_EMAILS` | Comma-separated list of allowed email addresses |
-| `ADMIN_EMAIL` | Admin email for guest management (defaults to first `ALLOWED_EMAILS` entry) |
+| `ADMIN_EMAIL` | *Optional.* Admin email for guest management -- if unset, falls back to the first `STATUSPAGE_ALLOWED_EMAILS` entry, so most setups never need to set this explicitly |
 | `SERVER_NAME` | Display name used in emails and UI (default "Media Server") |
 | `JELLYFIN_API_KEY` | Jellyfin API key (for guest user creation) |
+| `JELLYFIN_EXTERNAL_URL` | Public Jellyfin URL used in emails/links |
 | `SEERR_API_KEY` | Seerr API key (from `config/overseerr/settings.json` -> `main.apiKey`) |
 | `SONARR_API_KEY` | Sonarr API key |
 | `RADARR_API_KEY` | Radarr API key |
@@ -85,8 +88,9 @@ The dashboard includes a custom favicon for easy identification in browser tabs.
 | `SMTP_USER` | SMTP username |
 | `SMTP_PASSWORD` | SMTP password |
 | `SMTP_FROM` | Sender email address |
-| `TURNSTILE_SITE_KEY` | Cloudflare Turnstile site key (optional captcha on login) |
+| `TURNSTILE_SITE_KEY` | Cloudflare Turnstile site key |
 | `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile secret key |
+| `REQUIRE_TURNSTILE` | Default `true` (fails closed) -- login is refused if Turnstile keys aren't configured. See [Security Model](Security-Model) |
 
 ## Docker Setup
 
@@ -97,16 +101,19 @@ statuspage:
   container_name: statuspage
   networks:
     - mediaserver
+  # Official python:3.12-slim image has no PUID/PGID support; runs as
+  # whatever `user:` is set to.
+  user: "${PUID:-1000}:${PGID:-1000}"
   environment:
     - SECRET_KEY=${STATUSPAGE_SECRET_KEY}
     - ALLOWED_EMAILS=${STATUSPAGE_ALLOWED_EMAILS}
     - BASE_URL=${STATUSPAGE_BASE_URL}
-    - SERVER_NAME=${SERVER_NAME:-Media Server}
-    - JELLYFIN_API_KEY=${JELLYFIN_API_KEY}
-    - SEERR_API_KEY=${SEERR_API_KEY}
     - SONARR_API_KEY=${SONARR_API_KEY}
     - RADARR_API_KEY=${RADARR_API_KEY}
+    - JELLYFIN_API_KEY=${JELLYFIN_API_KEY}
+    - JELLYFIN_EXTERNAL_URL=${JELLYFIN_EXTERNAL_URL}
     - PROWLARR_API_KEY=${PROWLARR_API_KEY}
+    - SEERR_API_KEY=${SEERR_API_KEY}
     - SMTP_SERVER=${SMTP_SERVER}
     - SMTP_PORT=${SMTP_PORT}
     - SMTP_USER=${SMTP_USER}
@@ -114,11 +121,17 @@ statuspage:
     - SMTP_FROM=${SMTP_FROM}
     - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY}
     - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY}
+    - REQUIRE_TURNSTILE=${REQUIRE_TURNSTILE:-true}
+    - SERVER_NAME=${SERVER_NAME:-Media Server}
   volumes:
     - ./config/statuspage:/app/data
-    - cron-logs:/logs:ro
   restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp
 ```
+
+No port is published -- statuspage is reachable only via Caddy or Docker service name (`statuspage:8080`). `ADMIN_EMAIL` is deliberately absent from this example since it's optional (see table above); add it explicitly only if you want an admin different from the first allowed email.
 
 The status page communicates with Sonarr, Radarr, Prowlarr, Transmission, and Jellyfin via Docker service names on the bridge network.
 

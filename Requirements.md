@@ -65,11 +65,16 @@ Under load (transcoding, large library, active downloads), expect 1.5-2.7 GB tot
 
 | Port | Protocol | Purpose | Exposure |
 |------|----------|---------|----------|
-| 443 | TCP | Caddy HTTPS (Jellyfin, Seerr, Status Page) | WAN |
-| 8096 | TCP | Jellyfin | LAN only |
+| 443 | TCP | Caddy HTTPS (Jellyfin, Seerr, Status Page, Navidrome, Audiobookshelf) | WAN |
+| 8096 | TCP | Jellyfin direct access | LAN only |
+| 8686 | TCP | Lidarr admin UI (no auth by default) | LAN only |
+| 4533 | TCP | Navidrome direct access | LAN only (also proxied via Caddy for WAN) |
+| 13378 | TCP | Audiobookshelf direct access | LAN only (also proxied via Caddy for WAN) |
 | 51413 | TCP | Transmission peer port | WAN (improves torrent speeds) |
 
-Admin UIs (Sonarr, Radarr, Prowlarr, Transmission) are only accessible within the Docker bridge network. Use SSH tunneling to access them from the host.
+Only 443 and 51413 need forwarding on your router for WAN access -- the rest are LAN-only by design (bound to `$SERVER_IP`, not `0.0.0.0`).
+
+Admin UIs (Sonarr, Radarr, Prowlarr, Transmission's own web UI) are only accessible within the Docker bridge network. Use SSH tunneling to access them from the host.
 
 ### Router
 - Port forwarding for WAN-exposed ports to the server's LAN IP

@@ -74,11 +74,15 @@ All 15 services run on a custom Docker bridge network named `mediaserver`: Jelly
 
 Inter-container communication uses Docker service names (`sonarr`, `radarr`, `transmission`, `prowlarr`, `jellyfin`, `seerr`). Caddy reverse-proxies to service names on the bridge network, not localhost.
 
-**Published ports** (only three):
+**Published ports** -- six services publish a port to the host, but only two are actually reachable from the internet (via router port-forwarding); the rest bind to `$SERVER_IP` specifically and are LAN-only:
+
 | Port | Service | Exposure |
 |------|---------|----------|
 | 443/tcp | Caddy | WAN (HTTPS reverse proxy) |
 | 8096/tcp | Jellyfin | LAN only (direct access) |
+| 8686/tcp | Lidarr | LAN only (no auth by default -- treat as sensitive) |
+| 4533/tcp | Navidrome | LAN only (also proxied via Caddy for WAN access) |
+| 13378/tcp | Audiobookshelf | LAN only (also proxied via Caddy for WAN access) |
 | 51413/tcp | Transmission | WAN (torrent peer connections) |
 
 No Docker socket is mounted in any container.
