@@ -107,6 +107,7 @@ statuspage:
   environment:
     - SECRET_KEY=${STATUSPAGE_SECRET_KEY}
     - ALLOWED_EMAILS=${STATUSPAGE_ALLOWED_EMAILS}
+    - ADMIN_EMAIL=${ADMIN_EMAIL:-}
     - BASE_URL=${STATUSPAGE_BASE_URL}
     - SONARR_API_KEY=${SONARR_API_KEY}
     - RADARR_API_KEY=${RADARR_API_KEY}
@@ -131,7 +132,7 @@ statuspage:
     - /tmp
 ```
 
-No port is published -- statuspage is reachable only via Caddy or Docker service name (`statuspage:8080`). `ADMIN_EMAIL` is deliberately absent from this example since it's optional (see table above); add it explicitly only if you want an admin different from the first allowed email.
+No port is published -- statuspage is reachable only via Caddy or Docker service name (`statuspage:8080`). `ADMIN_EMAIL` is passed through even though it's optional (see table above) -- leave it unset in `.env` and it defaults to the first `STATUSPAGE_ALLOWED_EMAILS` entry; set it explicitly only if you want an admin different from that.
 
 The status page communicates with Sonarr, Radarr, Prowlarr, Transmission, and Jellyfin via Docker service names on the bridge network.
 

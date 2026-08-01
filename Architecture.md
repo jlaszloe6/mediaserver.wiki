@@ -55,18 +55,20 @@ Ebooks:     drop .torrent in /watch-ebooks ──► ebook-pipeline (RPC add) �
 
 ## Control Plane
 
-The status page is the central dashboard. It reads and displays but does not orchestrate.
+The status page is the dashboard, but it's not purely read-only: guest invite/remove actually creates and deletes accounts in Jellyfin and Seerr.
 
 ```
 Status Page (Flask, port 8080)
-  ├── reads → Sonarr API (library stats, history)
-  ├── reads → Radarr API (library stats, history)
-  ├── reads → Transmission RPC (active downloads)
-  ├── reads → Jellyfin API (identity/health)
-  └── reads → Prowlarr API (health)
+  ├── reads  → Sonarr API (library stats, history)
+  ├── reads  → Radarr API (library stats, history)
+  ├── reads  → Transmission RPC (active downloads)
+  ├── reads  → Jellyfin API (identity/health)
+  ├── reads  → Prowlarr API (health)
+  ├── writes → Jellyfin API (creates/deletes guest user accounts, sets library-restriction policy)
+  └── writes → Seerr API (imports guest user, creates/updates guest Radarr/Sonarr server configs and override rules, deletes guest user)
 ```
 
-The cron container handles all automation -- it runs the scheduled scripts that do the actual work (cleanup, notifications).
+The cron container handles the scheduled automation (cleanup, notifications) that runs independent of any dashboard action.
 
 ## Networking
 
@@ -84,6 +86,7 @@ Inter-container communication uses Docker service names (`sonarr`, `radarr`, `tr
 | 4533/tcp | Navidrome | LAN only (also proxied via Caddy for WAN access) |
 | 13378/tcp | Audiobookshelf | LAN only (also proxied via Caddy for WAN access) |
 | 51413/tcp | Transmission | WAN (torrent peer connections) |
+| 51413/udp | Transmission | WAN (torrent peer connections -- uTP/DHT) |
 
 No Docker socket is mounted in any container.
 

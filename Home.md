@@ -28,11 +28,12 @@ A self-hosted media server stack using Docker Compose (15 containers). Browse an
                          └─────────────────────────────────────┘
 
               Seerr ──► Sonarr/Radarr ──► Prowlarr ──► Indexers
-            (requests)       │
-                             ▼
+            (requests)       │◄──────(release list)───────┘
+                             │
+                             ▼ (sends chosen release)
                        Transmission
                              │
-                             ▼
+                             ▼ (Sonarr/Radarr monitors, imports on completion)
                        Jellyfin Libraries
 
                          ┌─────────────────────────────────────┐

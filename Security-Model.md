@@ -48,6 +48,7 @@ All services run on a custom Docker bridge network (`mediaserver`). There are no
 | 4533/tcp | Navidrome | LAN only (also proxied via Caddy above) |
 | 13378/tcp | Audiobookshelf | LAN only (also proxied via Caddy above) |
 | 51413/tcp | Transmission | WAN (torrent peers) |
+| 51413/udp | Transmission | WAN (torrent peers -- uTP/DHT) |
 
 ## Firewall (UFW)
 
@@ -72,7 +73,7 @@ fail2ban is enabled to protect SSH against brute-force attacks (sshd jail, nftab
 - **Admin**: first `ALLOWED_EMAILS` entry or explicit `ADMIN_EMAIL` env var -- only admin sees invite/guest management UI
 - **CSRF**: per-session token on all POST forms, including logout (POST-only, was previously a bare GET link)
 - **Turnstile**: Cloudflare captcha on login form. Fails closed by default if unconfigured (`REQUIRE_TURNSTILE=true`) -- an accidental deploy without Cloudflare credentials rejects logins rather than silently skipping the captcha. Set `REQUIRE_TURNSTILE=false` to explicitly opt out for local dev.
-- **Rate limiting**: 3 attempts per 10 minutes per email (in-memory, resets on restart)
+- **Rate limiting**: 3 attempts per 10 minutes per email, plus a separate per-IP cap (6 per 10 minutes) across all emails from that IP. Backed by the `login_tokens` SQLite table, not in-memory -- persists across app restarts.
 - **Session cookies**: `Secure`, `HttpOnly`, `SameSite=Lax`
 - **Container**: runs as a non-root user (`PUID`/`PGID`, matching Navidrome/Audiobookshelf's convention -- the official `python:3.12-slim` image has no built-in non-root support), on top of the existing `read_only` + `tmpfs` hardening
 
@@ -126,8 +127,7 @@ CBC alone has no integrity check, so `backup.sh` also authenticates the cipherte
 
 ## Known Limitations
 
-- **Rate limiting is in-memory**: resets on app restart. Acceptable for a single-user homelab.
-- **No IP-based blocking**: rate limiting tracks by email only. An attacker could enumerate emails (but responses are constant -- "if registered, link sent").
+- **Rate limiting has no lockout escalation**: a fixed 3-per-10-min (email) / 6-per-10-min (IP) cap, no increasing backoff or permanent ban. Acceptable for a single-user homelab; an attacker could enumerate emails (but responses are constant -- "if registered, link sent").
 - **GeoIP is not foolproof**: VPN users from other countries can appear as Hungarian. This is a convenience filter, not a security boundary.
 - **PAM SSH agent auth**: passwordless sudo for SSH key-authenticated sessions via `pam_ssh_agent_auth`. Password-based or TTY logins still require sudo password.
 

@@ -103,6 +103,11 @@ This creates a dedicated `mediaserver` system user that owns the runtime at `/op
 
 The init script is idempotent -- you can re-run it safely (e.g. after filling in a key you skipped). Use `--dry-run` to preview changes without applying them.
 
+`init-setup.sh` itself re-reads `.env` fresh on every run, so it already sees `JELLYFIN_API_KEY`/`SEERR_API_KEY` as soon as you add them -- no extra step needed for it. The status page container is different: it gets those same keys baked in at container start via `docker-compose`'s `environment:` block, so it needs an explicit recreate to pick up ones added to `.env` after it was already running:
+```bash
+docker compose up -d --force-recreate statuspage
+```
+
 ## Music, Audiobooks & Ebooks Setup
 
 These are separate, lighter-weight pipelines from the movie/TV/init-setup.sh flow above -- see [[Architecture]] for the full flow diagrams.

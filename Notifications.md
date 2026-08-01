@@ -21,7 +21,7 @@ SMTP_FROM=your-verified-sender@example.com
 SMTP_TO=recipient@example.com
 ```
 
-Then run `./scripts/init-setup.sh` -- it configures Sonarr, Radarr, and Seerr email notifications automatically.
+Then run `docker exec cron /scripts/init-setup.sh` -- it configures Sonarr, Radarr, and Seerr email notifications automatically. (It must run inside a container on the `mediaserver` bridge network, since it calls other services by Docker service name -- `./scripts/init-setup.sh` directly on the host won't resolve those hostnames.)
 
 ## Notification Sources
 

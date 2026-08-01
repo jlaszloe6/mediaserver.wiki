@@ -71,6 +71,7 @@ Under load (transcoding, large library, active downloads), expect 1.5-2.7 GB tot
 | 4533 | TCP | Navidrome direct access | LAN only (also proxied via Caddy for WAN) |
 | 13378 | TCP | Audiobookshelf direct access | LAN only (also proxied via Caddy for WAN) |
 | 51413 | TCP | Transmission peer port | WAN (improves torrent speeds) |
+| 51413 | UDP | Transmission peer port (uTP/DHT) | WAN (improves torrent speeds) |
 
 Only 443 and 51413 need forwarding on your router for WAN access -- the rest are LAN-only by design (bound to `$SERVER_IP`, not `0.0.0.0`).
 
