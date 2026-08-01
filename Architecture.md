@@ -5,7 +5,7 @@ How the system works end-to-end -- from a user requesting something in Seerr, to
 ```
                          ┌───────────────┐     ┌──────────┐     ┌──────────────┐
               Seerr ────►│ Sonarr/Radarr │────►│Prowlarr  │────►│  Indexers     │
-              (UI)       │  (manages)    │     │(search)  │     │(EZTV,YTS...) │
+              (UI)       │  (manages)    │     │(search)  │     │(YTS,TPB...)  │
                          └───────┬───────┘     └──────────┘     └──────────────┘
                                  │
                                  │ sends chosen release

@@ -9,7 +9,7 @@ Step-by-step walkthrough of what happens behind the scenes for every user action
 | 1 | You sign in to Seerr and click Request on "Inception" | Immediately | Seerr |
 | 2 | Seerr sends the request to Radarr | Seconds | Seerr -> Radarr |
 | 3 | Radarr adds "Inception" as monitored and searches for releases via Prowlarr | Automatic | Radarr -> Prowlarr |
-| 4 | Prowlarr queries indexers (EZTV, YTS, TPB, etc.) and returns results | Seconds | Prowlarr -> Indexers |
+| 4 | Prowlarr queries indexers (YTS, TPB, LimeTorrents, Knaben, nCore) and returns results | Seconds | Prowlarr -> Indexers |
 | 5 | Radarr picks the best release and sends it to Transmission | Automatic | Radarr -> Transmission |
 | 6 | Transmission downloads the torrent | Minutes to hours | Transmission |
 | 7 | Radarr detects the completed download and imports it into `/data/media/movies/` (or `/data/media/movies-guests/` for guest requests) | Automatic | Radarr |

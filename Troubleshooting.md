@@ -13,7 +13,7 @@ Organized by symptom. For each issue: what you see, likely cause, where to look,
 
 **Common causes:**
 - API key rotated -> update `.env` and `docker compose up -d --force-recreate`
-- Prowlarr indexers disabled -> re-enable in Prowlarr UI. The `pipeline-monitor.sh` script emails you when this happens.
+- Prowlarr indexers disabled -> check *why* before just re-enabling in the Prowlarr UI (Indexers page, or `/api/v1/indexerstatus` for the failure reason) -- a transient network blip is safe to re-enable, but a persistent `CloudFlareProtectionException` means the site now needs FlareSolverr (not run in this stack) and will just auto-disable again in ~24h if re-enabled as-is. EZTV and 1337x are disabled for exactly this reason as of 2026-08-01. The `pipeline-monitor.sh` script emails you when a *new* disablement occurs (it dedupes repeats of the same issue).
 - Prowlarr DNS failures -> Prowlarr has explicit DNS servers (1.1.1.1, 8.8.8.8) configured to avoid Docker's intermittent internal DNS relay issues
 - Title mismatch -> non-English shows may have different names on trackers vs TVDB. Add alternate titles in Sonarr/Radarr series settings.
 - Seerr lost connection to Sonarr/Radarr -> re-configure in Seerr settings

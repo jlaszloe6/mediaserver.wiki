@@ -90,7 +90,7 @@ This creates a dedicated `mediaserver` system user that owns the runtime at `/op
    ```
    It calls other containers by Docker service name (`sonarr:8989`, etc.), so it must run inside a container already on the `mediaserver` bridge network -- it will not resolve those hostnames if run directly on the host. This configures:
    - **Quality profiles** -- Custom formats (Hungarian+Original +150, English SRT Subs +100, Hungarian Only -50, 4K -200) and "HD-1080p Max" profile
-   - **Prowlarr** -- Indexers (EZTV, YTS, TPB, LimeTorrents, Knaben), Sonarr/Radarr application sync
+   - **Prowlarr** -- Indexers (YTS, TPB, LimeTorrents, Knaben), Sonarr/Radarr application sync -- EZTV is no longer provisioned here (previously was); it and 1337x (added manually at some point) are both disabled in the live config, since both sit behind Cloudflare's bot challenge and need FlareSolverr, which this stack doesn't run -- see [[Troubleshooting]]
    - **Sonarr** -- Root folders `/data/media/tv` + `/data/media/tv-guests`, Transmission download client, Jellyfin notification
    - **Radarr** -- Root folders `/data/media/movies` + `/data/media/movies-guests`, Transmission download client, Jellyfin notification
    - **Transmission** -- Seed ratio limit (2.0), idle seeding limit disabled (per-indexer H&R seed times are used instead -- see [[Maintenance]]), speed limits from `TRANSMISSION_*` env vars (upload 50 KB/s by default, download unlimited)
