@@ -42,7 +42,7 @@ The admin sees two additional sections at the bottom of the dashboard:
 - **Invite Guest**: enter an email to create a Jellyfin account (restricted to guest libraries), import into Seerr (with override rule for guest root folders), and send a welcome email with credentials and user guide
 - **Guest List**: table of invited guests with email, Jellyfin username, invite date, and a remove button
 
-Guest removal revokes status page access. The Jellyfin account remains (can be deleted manually from Jellyfin admin).
+Guest removal deletes both the Jellyfin and Seerr accounts (not just status page access), and any already-open status page session for that guest is invalidated on its next request rather than staying valid until it expires. If either deletion fails (service down, bad API key), the guest record is kept rather than dropped -- the dashboard shows which system(s) still need manual cleanup, and removing again retries.
 
 ### Send Guide Button
 The header contains a **Send Guide** button that emails the logged-in user a Quick Actions guide covering:

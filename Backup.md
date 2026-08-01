@@ -17,6 +17,12 @@ A daily backup runs at **2:30 AM** via `scripts/backup.sh` inside the cron conta
 
 SQLite snapshots are taken directly on the mounted config volumes -- no `docker exec` needed.
 
+### Integrity: encrypt-then-MAC
+
+The backup archive is encrypted with AES-256-CBC, which has no built-in integrity check on its own -- a tampered or corrupted ciphertext would otherwise decrypt silently to garbage (or, via CBC bit-flipping, attacker-influenced plaintext) with nothing catching it. `backup.sh` also writes a detached HMAC-SHA256 sidecar next to every backup (`backup-*.tar.gz.enc.hmac`), keyed by a subkey derived from `BACKUP_ENCRYPTION_KEY` (never the master key itself, and never placed on any process's command line, so it can't leak via `ps`/`/proc`).
+
+`restore.sh` verifies this sidecar before decrypting and **refuses to proceed on a mismatch**. An encrypted backup with no sidecar at all (i.e. one made before this feature existed) is also refused by default -- pass `--allow-unverified` to explicitly restore one anyway. See [[Security Model]] for the full write-up.
+
 > [!WARNING]
 > **Store `BACKUP_ENCRYPTION_KEY` somewhere off-server too -- a password manager, a printed copy, anything outside this machine and this NAS.** The backup archive is encrypted with this key (see [[Security Model]]), but the *only* copy of the key lives in `.env`, which is itself copied into every backup. If the server is lost entirely (disk failure, fire, theft) and you don't have the key anywhere else, the NAS backup still exists but there is no way to decrypt it -- `restore.sh` reads `BACKUP_ENCRYPTION_KEY` from a *local* `.env` that, in that scenario, doesn't exist yet. Losing the server and the key together turns "we have backups" into "we have an encrypted file we can never open."
 
@@ -53,16 +59,19 @@ Use `scripts/restore.sh` on the **host** (not inside a container):
 ./scripts/restore.sh backup-XXX.tar.gz   # restore specific backup
 ./scripts/restore.sh --dry-run           # preview without changes
 ./scripts/restore.sh --force             # overwrite existing .env
+./scripts/restore.sh --allow-unverified  # allow a backup with no .hmac sidecar (legacy backups only)
 ```
 
 The restore script:
-1. Stops all containers
-2. Extracts configs to `./config/`
-3. Restores `.env` (if missing)
-4. Restores SSH deploy keys
-5. Replaces SQLite databases with backup copies
-6. Cleans stale WAL/SHM journal files
-7. Starts all containers
+1. Verifies the HMAC sidecar, if present (refuses on a mismatch, or on a missing sidecar unless `--allow-unverified` is passed)
+2. Decrypts, then sanity-checks the archive itself (valid tar.gz, `manifest.txt` present) before touching anything live
+3. Stops all containers
+4. Extracts configs to `./config/`
+5. Restores `.env` (if missing)
+6. Restores SSH deploy keys
+7. Replaces SQLite databases with backup copies
+8. Cleans stale WAL/SHM journal files
+9. Starts all containers
 
 ## Full Disaster Recovery
 

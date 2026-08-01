@@ -6,7 +6,7 @@ You need a few free accounts and some credentials before setup.
 
 | Service | Sign up | What you need |
 |---------|---------|---------------|
-| [DuckDNS](https://www.duckdns.org) | Required | Token + 3 subdomains |
+| [DuckDNS](https://www.duckdns.org) | Required | Token + 5 subdomains |
 | [MaxMind](https://www.maxmind.com/en/geolite2/signup) | Required | Account ID + license key (GeoIP filtering) |
 | [Brevo](https://www.brevo.com) | Optional | SMTP credentials (email notifications) |
 | [Cloudflare](https://dash.cloudflare.com) | Required for production* | Turnstile site key + secret (captcha for status page login) |
@@ -22,7 +22,7 @@ You need a few free accounts and some credentials before setup.
 ### DuckDNS (for remote access)
 
 1. Sign in at [duckdns.org](https://www.duckdns.org)
-2. Register three subdomains (e.g. `my-mediaserver`, `my-seerr`, `my-status`)
+2. Register five subdomains, one per proxied service (e.g. `my-jellyfin`, `my-seerr`, `my-status`, `my-navidrome`, `my-audiobookshelf`) -- these map to `CADDY_DOMAIN_JELLYFIN`/`_SEERR`/`_STATUS`/`_NAVIDROME`/`_AUDIOBOOKSHELF` in `.env`
 3. Copy your token from the top of the page
 
 ### Hardware and Software
@@ -73,7 +73,7 @@ This creates a dedicated `mediaserver` system user that owns the runtime at `/op
    Fill in DuckDNS credentials, MaxMind account details, and set `PUID`/`PGID` to the mediaserver user's UID/GID (`id mediaserver`).
 
    > [!NOTE]
-   > **Only Prowlarr, Sonarr, and Radarr API keys are auto-populated** -- `init-setup.sh` reads them directly out of each service's own `config.xml` on first boot. Every other key (`JELLYFIN_API_KEY`, `SEERR_API_KEY`, plus Bazarr/Lidarr/Audiobookshelf if you use them) has no equivalent auto-extraction and must be created and copied into `.env` by hand, at the points called out below.
+   > **Only Prowlarr, Sonarr, and Radarr API keys are auto-*read*** -- `init-setup.sh` reads them directly out of each service's own `config.xml` on first boot and uses them for the rest of its own run. It can't write them back into this file itself, though: it runs inside the cron container, where `.env` is mounted read-only (deliberately, to limit what a compromised container could rewrite). If they're missing from `.env`, the script prints the actual values it found in a warning -- copy them in by hand, or run `scripts/env-set.sh` from the host. Every other key (`JELLYFIN_API_KEY`, `SEERR_API_KEY`, plus Bazarr/Lidarr/Audiobookshelf if you use them) has no equivalent auto-extraction at all and must be created and copied into `.env` by hand, at the points called out below.
 
 3. Start the stack:
    ```bash
@@ -93,7 +93,7 @@ This creates a dedicated `mediaserver` system user that owns the runtime at `/op
    - **Prowlarr** -- Indexers (EZTV, YTS, TPB, LimeTorrents, Knaben), Sonarr/Radarr application sync
    - **Sonarr** -- Root folders `/data/media/tv` + `/data/media/tv-guests`, Transmission download client, Jellyfin notification
    - **Radarr** -- Root folders `/data/media/movies` + `/data/media/movies-guests`, Transmission download client, Jellyfin notification
-   - **Transmission** -- Seed ratio limit (2.0) and idle limit (30 min), speed limits from `TRANSMISSION_*` env vars (upload 50 KB/s by default, download unlimited)
+   - **Transmission** -- Seed ratio limit (2.0), idle seeding limit disabled (per-indexer H&R seed times are used instead -- see [[Maintenance]]), speed limits from `TRANSMISSION_*` env vars (upload 50 KB/s by default, download unlimited)
    - **Jellyfin** -- Guest libraries (Guest Movies, Guest TV Shows) with media paths (requires `JELLYFIN_API_KEY` from step 4 -- skipped with a warning if it's not set yet)
    - **Seerr** -- Enables sync on all Radarr/Sonarr server configs (requires the Seerr instance from step 5 to already exist)
 
@@ -134,4 +134,4 @@ Admin UIs (Sonarr, Radarr, Prowlarr, Transmission) are not exposed outside the D
 | Jellyfin | `$MEDIA_ROOT/media/movies-guests` | `/movies-guests` |
 | Navidrome | `$MEDIA_ROOT/media/music` | `/music` |
 | Audiobookshelf | `$MEDIA_ROOT/media/audiobooks`, `$MEDIA_ROOT/media/ebooks` | `/audiobooks`, `/ebooks` |
-| Ebook Pipeline | `$MEDIA_ROOT` (whole root) | `/mnt/mediaserver` |
+| Ebook Pipeline | `$MEDIA_ROOT/watch-ebooks`, `$MEDIA_ROOT/torrents/complete/ebooks-incoming`, `$MEDIA_ROOT/media/ebooks` | `/mnt/mediaserver/watch-ebooks`, `/mnt/mediaserver/torrents/complete/ebooks-incoming`, `/mnt/mediaserver/media/ebooks` |

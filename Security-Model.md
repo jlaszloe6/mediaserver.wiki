@@ -68,7 +68,7 @@ fail2ban is enabled to protect SSH against brute-force attacks (sshd jail, nftab
 
 ### Status Page
 - **Magic link**: email -> 15-minute token (SHA-256 hashed in DB, single-use) -> 30-day session
-- **Access control**: `ALLOWED_EMAILS` allowlist + DB-managed guests (admin can invite/remove from dashboard)
+- **Access control**: `ALLOWED_EMAILS` allowlist + DB-managed guests (admin can invite/remove from dashboard). Removal deletes the guest's Jellyfin and Seerr accounts (not just status page access) and re-checks authorization on every request, so an already-open session is invalidated on its next request rather than staying valid until it expires. A failed revocation keeps the guest record (rather than dropping it) so it can be retried.
 - **Admin**: first `ALLOWED_EMAILS` entry or explicit `ADMIN_EMAIL` env var -- only admin sees invite/guest management UI
 - **CSRF**: per-session token on all POST forms, including logout (POST-only, was previously a bare GET link)
 - **Turnstile**: Cloudflare captcha on login form. Fails closed by default if unconfigured (`REQUIRE_TURNSTILE=true`) -- an accidental deploy without Cloudflare credentials rejects logins rather than silently skipping the captcha. Set `REQUIRE_TURNSTILE=false` to explicitly opt out for local dev.
@@ -121,6 +121,8 @@ Scripts load secrets via `source .env` (not grep+cut). Docker services receive t
 ### Backup encryption
 
 Daily backups (`.env`, all service configs, SSH deploy keys, SQLite snapshots) are encrypted with AES-256-CBC via `BACKUP_ENCRYPTION_KEY` -- this is mandatory, not optional; `backup.sh` refuses to run without it, since an unencrypted backup would put every credential in this table in one plaintext tarball on the NAS. `restore.sh` transparently decrypts `.enc` backups (and still supports restoring older plaintext `backup-*.tar.gz` files created before this was enforced).
+
+CBC alone has no integrity check, so `backup.sh` also authenticates the ciphertext (encrypt-then-MAC): a detached HMAC-SHA256 sidecar (`backup-*.tar.gz.enc.hmac`) is written next to every backup, keyed by a subkey derived from `BACKUP_ENCRYPTION_KEY` via a single HMAC step (a fixed public label plays HMAC's "key" role, the real secret plays the "message" role, read from a temp file rather than a command-line argument -- keeps the master key out of `ps`/`/proc/<pid>/cmdline`). `restore.sh` verifies this before decrypting and refuses on a mismatch (tampered or corrupted backup), and fails closed on a missing sidecar too -- `--allow-unverified` is the explicit, deliberate opt-in for restoring a backup made before this feature existed. It then also sanity-checks the decrypted archive (valid tar.gz, `manifest.txt` present) before a live restore touches anything, so a bad decrypt is caught before containers are stopped rather than mid-restore.
 
 ## Known Limitations
 
