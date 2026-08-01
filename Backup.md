@@ -82,8 +82,8 @@ If the server is completely lost (disk failure, etc.):
 3. **Mount NAS** -> backup files are at `$MEDIA_ROOT/backups/`
 3a. **Create a minimal `.env` with just `BACKUP_ENCRYPTION_KEY`** set to your off-server copy of the key (see the warning above) -- a fresh clone only has `.env.example`, and `restore.sh` needs this value *before* it can decrypt the backup that contains the real `.env`.
 4. **Run restore**: `./scripts/restore.sh`
-5. **Jellyfin setup** -> browser at `http://localhost:8096` (if DB was lost, re-run setup wizard)
-6. **Seerr wizard** -> `http://localhost:5055` (connect to Sonarr, Radarr)
+5. **Jellyfin setup** -> browser at `http://<SERVER_IP>:8096` (not `localhost` -- Docker publishes this bound to `$SERVER_IP` specifically) (if DB was lost, re-run setup wizard)
+6. **Seerr wizard** -> `http://<SERVER_IP>:5055` (connect to Sonarr, Radarr)
 7. **Re-register GitHub Actions runner** (new token from GitHub)
 
 ## Post-Restore Checklist

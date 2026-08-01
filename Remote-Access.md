@@ -139,7 +139,7 @@ sudo ufw allow 443/tcp comment 'Caddy HTTPS'
 
 ### 5. Router Port Forwarding
 
-Forward port 443/TCP to your server's LAN IP. No other ports need to be forwarded for remote access.
+Forward port 443/TCP to your server's LAN IP. No other ports need forwarding for *this* -- remote access to Jellyfin/Seerr/Status Page/Navidrome/Audiobookshelf. Separately, Transmission's peer port (51413, TCP+UDP) also needs forwarding for torrent connectivity -- see [[Requirements]] for that, and [[Security Model]] for why it's exposed differently (no GeoIP/TLS) than the services above.
 
 ### 6. Deploy
 

@@ -6,7 +6,7 @@ This is a **homelab system for a single owner on a trusted network**, with optio
 
 - **Owner (admin)**: full trust -- admin access to all services and the status page
 - **Guests**: invited by admin, isolated to guest Jellyfin libraries (Guest Movies, Guest TV Shows), can request via Seerr (routed to guest root folders)
-- **Internet**: untrusted -- all external access goes through Caddy with GeoIP filtering and TLS
+- **Internet**: untrusted -- the five web services below go through Caddy with GeoIP filtering and TLS; Transmission's torrent peer port (51413, TCP+UDP) is a separate internet-facing surface with neither, since GeoIP/TLS don't apply to raw BitTorrent peer traffic (see below)
 
 ## Internet Exposure
 
@@ -27,8 +27,11 @@ Five services are reachable from the internet, all behind Caddy reverse proxy on
 - Security headers: HSTS (1 year), X-Content-Type-Options, Referrer-Policy, Server header removed
 
 **Not exposed:**
-- Sonarr, Radarr, Prowlarr, Lidarr, Transmission -- only reachable within the Docker bridge network, or via `$SERVER_IP`-bound LAN ports for Lidarr (see below)
+- Sonarr, Radarr, Prowlarr, Lidarr -- their admin UIs are only reachable within the Docker bridge network, or via `$SERVER_IP`-bound LAN ports for Lidarr (see below)
 - Lidarr in particular has no built-in login enabled by default -- this is exactly why it stays off Caddy. Don't expose it without first enabling authentication in its own settings.
+
+**Exposed, but not through Caddy:**
+- Transmission's peer port (51413/tcp, 51413/udp) is bound to `0.0.0.0` -- deliberately internet-facing, since torrent peer connectivity needs to be reachable from arbitrary peers. Its admin UI/RPC API is not exposed this way -- only the peer port itself.
 
 ## Network Isolation
 

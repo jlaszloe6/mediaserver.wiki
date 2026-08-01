@@ -8,11 +8,12 @@ How the system works end-to-end -- from a user requesting something in Seerr, to
               (UI)       │  (manages)    │     │(search)  │     │(EZTV,YTS...) │
                          └───────┬───────┘     └──────────┘     └──────────────┘
                                  │
+                                 │ sends chosen release
                          ┌───────▼───────┐
                          │ Transmission  │
                          │ (download)    │
                          └───────┬───────┘
-                                 │
+                                 │ Sonarr/Radarr monitors, imports on completion
                       ┌──────────▼──────────┐
                       │   NFS Media Store   │
                       │  /tv  /movies       │
@@ -76,7 +77,7 @@ All 15 services run on a custom Docker bridge network named `mediaserver`: Jelly
 
 Inter-container communication uses Docker service names (`sonarr`, `radarr`, `transmission`, `prowlarr`, `jellyfin`, `seerr`). Caddy reverse-proxies to service names on the bridge network, not localhost.
 
-**Published ports** -- six services publish a port to the host, but only two are actually reachable from the internet (via router port-forwarding); the rest bind to `$SERVER_IP` specifically and are LAN-only:
+**Published ports** -- seven services publish a port to the host, but only two are actually reachable from the internet (via router port-forwarding); the rest bind to `$SERVER_IP` specifically and are LAN-only:
 
 | Port | Service | Exposure |
 |------|---------|----------|
