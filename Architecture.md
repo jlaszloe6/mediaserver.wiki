@@ -85,6 +85,7 @@ Inter-container communication uses Docker service names (`sonarr`, `radarr`, `tr
 | 8686/tcp | Lidarr | LAN only (no auth by default -- treat as sensitive) |
 | 4533/tcp | Navidrome | LAN only (also proxied via Caddy for WAN access) |
 | 13378/tcp | Audiobookshelf | LAN only (also proxied via Caddy for WAN access) |
+| 5055/tcp | Seerr | LAN only (also proxied via Caddy for WAN access) |
 | 51413/tcp | Transmission | WAN (torrent peer connections) |
 | 51413/udp | Transmission | WAN (torrent peer connections -- uTP/DHT) |
 

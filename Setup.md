@@ -123,7 +123,7 @@ These are separate, lighter-weight pipelines from the movie/TV/init-setup.sh flo
 
 All 15 services run on a custom Docker bridge network named `mediaserver`. Inter-container communication uses Docker service names (e.g., `sonarr:8989`, `transmission:9091`). There are no host-networked containers.
 
-Six ports are published to the host: Caddy 443 (HTTPS, internet-facing), Jellyfin 8096, Lidarr 8686, Navidrome 4533, and Audiobookshelf 13378 (all LAN-only, bound to `$SERVER_IP`), and Transmission 51413 (peer traffic).
+Seven ports are published to the host: Caddy 443 (HTTPS, internet-facing), Jellyfin 8096, Lidarr 8686, Navidrome 4533, Audiobookshelf 13378, and Seerr 5055 (all LAN-only, bound to `$SERVER_IP`), and Transmission 51413 (TCP+UDP, internet-facing peer traffic).
 
 Admin UIs (Sonarr, Radarr, Prowlarr, Transmission) are not exposed outside the Docker network. Access them via SSH tunnel or `docker exec`.
 

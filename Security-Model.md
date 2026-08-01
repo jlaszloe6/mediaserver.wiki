@@ -47,6 +47,7 @@ All services run on a custom Docker bridge network (`mediaserver`). There are no
 | 8686/tcp | Lidarr | LAN only (no auth -- treat as sensitive) |
 | 4533/tcp | Navidrome | LAN only (also proxied via Caddy above) |
 | 13378/tcp | Audiobookshelf | LAN only (also proxied via Caddy above) |
+| 5055/tcp | Seerr | LAN only (also proxied via Caddy above) |
 | 51413/tcp | Transmission | WAN (torrent peers) |
 | 51413/udp | Transmission | WAN (torrent peers -- uTP/DHT) |
 
@@ -54,12 +55,14 @@ All services run on a custom Docker bridge network (`mediaserver`). There are no
 
 ```bash
 sudo ufw default deny incoming
+sudo ufw allow from $LAN_SUBNET to any port 22 proto tcp comment 'SSH (LAN only)'
 sudo ufw allow 443/tcp comment 'Caddy HTTPS'
-sudo ufw allow from $LAN_SUBNET to any port 22 comment 'SSH from LAN'
-sudo ufw deny all
+sudo ufw allow 51413/tcp comment 'Transmission peer port'
+sudo ufw allow 51413/udp comment 'Transmission peer port (uTP/DHT)'
+sudo ufw allow from $LAN_SUBNET to any port 53 comment 'DNS (dnsmasq for LAN)'
 ```
 
-All other incoming traffic is blocked. SSH is restricted to the LAN subnet.
+All other incoming traffic is blocked (default deny). SSH and DNS are restricted to the LAN subnet.
 
 ## fail2ban
 
